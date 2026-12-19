@@ -1,83 +1,83 @@
-import { useRef, useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { appName } from '../brand'
 import { Icon } from '../components/Icon'
-import { validatePreview, labels, type Errors, type Field } from '../data/preview'
+import { validateCredentials, labels, type Errors, type Field } from '../data/preview'
+import { client, supabase } from '../lib/supabase'
 import '../styles/auth.css'
 
-const loginFields: Field[] = ['email', 'password']
-const registrationFields: Field[] = ['display', 'email', 'password', 'confirm']
-
-function ExampleFields({ register }: { register: boolean }) {
-  const group = useRef<HTMLDivElement>(null)
+export function AuthForm({ register }: { register: boolean }) {
   const [errors, setErrors] = useState<Errors>({})
-  const [checked, setChecked] = useState(false)
-  const [shown, setShown] = useState<Partial<Record<Field, boolean>>>({})
-  const fields = register ? registrationFields : loginFields
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+  const [pending, setPending] = useState(false)
+  const [shown, setShown] = useState(false)
+  const fields: Field[] = register ? ['email', 'password', 'confirm'] : ['email', 'password']
 
-  function input(field: Field) {
-    return group.current?.querySelector<HTMLInputElement>('#' + field)
-  }
-
-  // Keep the examples in the inputs only. There is no login request or form submission.
-  function validate() {
-    return validatePreview(field => input(field)?.value ?? '', register)
-  }
-
-  function check() {
-    const next = validate()
-    const first = fields.find(field => next[field])
-    setErrors(next)
-    setChecked(!first)
-    if (first) {
-      input(first)?.focus()
-      return
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (busy) return
+    const form = event.currentTarget
+    const data = new FormData(form)
+    const read = (key: Field) => String(data.get(key) ?? '')
+    const invalid = validateCredentials(read, register)
+    setErrors(invalid)
+    setMessage('')
+    if (Object.keys(invalid).length) return
+    setBusy(true)
+    const credentials = { email: read('email').trim(), password: read('password') }
+    try {
+      const response = register
+        ? await client().auth.signUp({ ...credentials, options: {
+          emailRedirectTo: new URL(window.location.pathname, window.location.origin).href,
+        } })
+        : await client().auth.signInWithPassword(credentials)
+      const { error } = response
+      if (error) {
+        setMessage(error.code === 'email_not_confirmed' ? 'Confirm your email before signing in.'
+          : error.status === 429 ? 'Too many attempts. Please wait and retry.'
+          : !error.status || error.status >= 500 ? 'Could not reach Supabase. Check your connection and retry.'
+          : register ? 'Registration failed. Check the email and try a longer password.'
+          : 'Sign-in failed. Check your email and password and retry.')
+      } else if (register && !response.data.session) {
+        form.reset()
+        setPending(true)
+      }
+    } catch {
+      setMessage('Check your connection and try again.')
+    } finally {
+      setBusy(false)
     }
-    group.current?.querySelectorAll('input').forEach(element => { element.value = '' })
-    setShown({})
   }
 
+  if (pending) return <p role="status">Check your inbox for a confirmation link. You can sign in after confirming your email.</p>
   return (
-    <div ref={group} className="stack" role="group" aria-labelledby="preview-title"
-      onInput={() => {
-        setChecked(false)
-        if (Object.keys(errors).length) setErrors(validate())
-      }}
-      onKeyDown={event => {
-        if (event.key === 'Enter' && event.target instanceof HTMLInputElement && !event.nativeEvent.isComposing) {
-          event.preventDefault()
-          check()
-        }
-      }}>
+    <form className="stack" onSubmit={submit} method="post" noValidate>
       {fields.map(field => {
-        const secret = field === 'password' || field === 'confirm'
-        const visible = shown[field]
-        const toggle = visible ? 'Hide' : 'Show'
-        const error = errors[field]
+        const password = field !== 'email'
         return (
           <div className="field" key={field}>
             <label htmlFor={field}>{labels[field]}</label>
             <div className="preview-input">
-              <input id={field} required autoComplete={secret ? 'new-password' : 'off'}
-                type={secret && !visible ? 'password' : field === 'email' ? 'email' : 'text'}
-                placeholder={field === 'email' ? 'alex@example.com' : field === 'display' ? 'Alex' : 'Sample only'}
-                aria-invalid={!!error} aria-describedby={error ? field + '-error' : undefined} />
-              {secret && (
-                <button type="button" aria-controls={field}
-                  aria-label={`${toggle} ${labels[field].toLowerCase()}`}
-                  onClick={() => setShown({ ...shown, [field]: !visible })}>{toggle}</button>
-              )}
+              <input id={field} name={field} required disabled={busy}
+                autoComplete={!password ? 'email' : register ? 'new-password' : 'current-password'}
+                type={!password ? 'email' : shown ? 'text' : 'password'}
+                aria-invalid={!!errors[field]} aria-describedby={errors[field] ? field + '-error' : undefined} />
+              {field === 'password' && <button type="button" aria-label={shown ? 'Hide password' : 'Show password'}
+                onClick={() => setShown(!shown)}>{shown ? 'Hide' : 'Show'}</button>}
             </div>
-            {error && <span id={field + '-error'} className="error" role="alert">{error}</span>}
+            {errors[field] && <span className="error" role="alert" id={field + '-error'}>{errors[field]}</span>}
           </div>
         )
       })}
-      <button className="button" type="button" onClick={check}>{register ? 'Register' : 'Sign in'} (preview)</button>
-      {checked && <p role="status">Example fields checked and cleared. No account was created or accessed.</p>}
-    </div>
+      {message && <p className="error" role="alert">{message}</p>}
+      <button className="button primary" disabled={busy}>{busy ? 'Please wait…' : register ? 'Register' : 'Sign in'}</button>
+    </form>
   )
 }
 
-export function AuthPreview({ register }: { register: boolean }) {
+type Props = { register: boolean; enterDemo: (fresh: boolean) => void; message?: string }
+
+export function AuthScreen({ register, enterDemo, message }: Props) {
   return (
     <section className="card auth-panel">
       <div className="auth-visual">
@@ -86,19 +86,21 @@ export function AuthPreview({ register }: { register: boolean }) {
       </div>
       <div className="auth-content stack">
         <div>
-          <h1 id="preview-title">{register ? 'Create an account' : 'Welcome back'}</h1>
-          <p className="subtitle">Preview only. Use made-up details. Sign-in and registration are unavailable.</p>
+          <h1>{register ? 'Create an account' : 'Welcome back'}</h1>
+          {message && <p className="error" role="alert">{message}</p>}
         </div>
-        <ExampleFields register={register} />
-        <p className="auth-link">
-          {register ? 'Already registered? ' : `New to ${appName}? `}
-          <a href={register ? '#/login' : '#/register'}>{register ? 'Sign in' : 'Register'}</a>
-        </p>
+        {supabase ? <>
+          <AuthForm register={register} />
+          <p className="auth-link">
+            {register ? 'Already registered? ' : `New to ${appName}? `}
+            <a href={register ? '#/login' : '#/register'}>{register ? 'Sign in' : 'Register'}</a>
+          </p>
+        </> : <p role="status">Account access is unavailable. Configure the Supabase URL and publishable key to sign in.</p>}
         <div className="demo-actions">
-          <a className="button primary" href="#/home">Enter demo <Icon name="arrow" size={20} /></a>
-          <a className="button" href="#/onboarding?fresh">Start fresh</a>
+          <button className="button" onClick={() => enterDemo(false)}>Enter demo <Icon name="arrow" size={20} /></button>
+          <button className="button" onClick={() => enterDemo(true)}>Start fresh demo</button>
         </div>
-        <p className="hint">Explore a sample week or start fresh with your own demo preferences. Refreshing clears changes.</p>
+        <p className="hint">The demo uses sample data. Changes disappear on refresh and never reach your account.</p>
       </div>
     </section>
   )

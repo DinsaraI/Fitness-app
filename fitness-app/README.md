@@ -1,33 +1,85 @@
 # Kinetix
 
-Kinetix is a mobile-first, 100-day activity and recovery demo built with React, TypeScript, Vite and plain CSS.
+[Open Kinetix](https://dinsarai.github.io/Fitness-app/) · React, Vite, TypeScript and Supabase
 
-## Run locally
+## Setup
 
-Use Node.js 24 and npm. Run commands in this directory, alongside `package.json`. On Windows, use `npm.cmd` if PowerShell blocks `npm.ps1`.
+From the repository root, use Node 24 and run `cd fitness-app`, `npm ci` and `npm run dev`.
+Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and
+`VITE_SUPABASE_PUBLISHABLE_KEY` from the Supabase Connect panel. Restart Vite.
+Use a browser publishable key beginning with `sb_publishable_`. Vite embeds these
+values in public assets. Keep all other credentials outside the app.
 
-| Command | Purpose |
-| --- | --- |
-| `npm ci` | Install the locked dependencies on a new machine |
-| `npm run dev` | Start the Vite development server |
-| `npm run check` | Run ESLint, the Node test suite, TypeScript and the production build |
-| `npm test` | Run the tests alone |
-| `npm run preview` | Serve the most recent build locally |
+Without configuration the sign-in screen offers an explicit in-memory demo.
+The demo has its own sample data and never writes to Supabase. Real accounts
+start with an empty calendar. Choose activities or recovery in Training.
+An unsaved draft exists in the current tab only. Save after reviewing it.
 
-## Try the demo
+## Hosted database
 
-- **Enter demo** opens a sample challenge on Day 18. **Start fresh** opens setup for Day 1 with an empty history. The profile menu lets you revisit preferences.
-- Open a session from Home, Training or Calendar. Start a draft, record optional results, and review before saving. The timer keeps its state across pages. You can reopen a draft from Training.
-- Progress shows history grouped by the day a log was saved. Calendar shows the scheduled day. The muscle map uses illustrative milestone data.
-- **Reset demo data** on Progress restores the sample challenge. Changes live in memory for this tab. Refreshing clears changes.
-- Login and registration only validate made-up examples. There is no account service, backend or live coach. Keep real credentials and personal details out of the demo.
+Check for existing tables with the same names and back up an existing project
+before applying changes. In the project's SQL Editor, open a new query for each
+file under `supabase/migrations`, paste the whole file and run it once in this order.
+Stop on any error and review the conflict. These scripts never reset the database.
 
-## Project layout
+1. `20261219000100_phase3_schema.sql` creates nine private tables, checks, indexes, timestamp triggers and immediate access restrictions.
+2. `20261219000200_phase3_policies.sql` grants owner-scoped operations, validates dates and timezones, and only permits deletion of baseline entries.
+3. `20261219000300_phase3_session_logging.sql` defines the invoker functions for setup, manual scheduling and atomic log corrections.
 
-- `src/routes.ts` parses hash routes and session links.
-- `src/data/` contains sample schedules, date helpers, validation and activity summaries.
-- `src/state/` manages demo records, the session draft and local day changes.
-- `src/pages/`, `src/components/` and `src/styles/` contain the interface.
-- `tests/` covers date handling, draft transitions, validation and route rendering.
+In Authentication → URL Configuration set Site URL to
+`https://dinsarai.github.io/Fitness-app/`. Add this exact URL and
+`http://localhost:5173/` under Redirect URLs. Enable Email sign-in and email
+confirmation. Leave hash routes off the allowlist. See the official
+[redirect guide](https://supabase.com/docs/guides/auth/redirect-urls) and
+[React Auth guide](https://supabase.com/docs/guides/auth/quickstarts/react).
+Use the default confirmation link template that honors the redirect URL.
 
-For a quick layout check, open `/width-check.html#/home` on the development server. Change the hash to check another route. Each frame has an independent in-memory demo.
+## Data model
+
+- Auth users own profiles. First login captures the browser's IANA timezone.
+  Preferences store validated lists of goal labels, equipment and weekday abbreviations,
+  one optional priority and a time range. Each baseline movement has at most one
+  current observation. Omitted rows, null reps and zero reps remain distinct.
+- A profile has at most one active challenge. Setup locks the profile and
+  never starts a new challenge on an edit. Each challenge has at most one session
+  per date. All calendar views share that bounded 100-day range. Rescheduling
+  updates the same UUID. Completed history is retained.
+- Training sessions own ordered activities and one optional saved log.
+  Before saving, the card shows upcoming, planned rest or rescheduled.
+  A draft can appear in progress. A log's completed, partial, skipped or
+  recovery outcome is the authoritative saved status. Corrections replace
+  the results in one transaction and retain the first save timestamp.
+  Activity logs must reference the same owner and session on both sides.
+  Charts use first-save dates in the profile timezone. Calendar dates use the schedule.
+- Muscle milestones are optional and read-only in this phase. No automatic scoring,
+  generated workouts, coach requests or free-text health notes are saved.
+- [Row level security](https://supabase.com/docs/guides/database/postgres/row-level-security)
+  and grants limit access, including through the Data API. Account deletion cascades
+  down the ownership tree. Only Auth persists a session in the browser.
+
+## Verification
+
+- Run `npm run check` for lint, app tests and the production build.
+- Optional isolated SQL test with Node 24 and PGlite installed in a temporary
+  directory outside the repository. Copy `supabase/tests/postgres.mjs` beside
+  that directory's node_modules. From the app directory run
+  `node <temporary-directory>/postgres.mjs`. This uses simulated Auth roles.
+- To check an actual local Supabase stack, apply the migrations to a clean local
+  instance and create two distinct confirmed test users with no profile rows.
+  Set TEST_SUPABASE_URL to the loopback API URL, TEST_PUBLISHABLE_KEY, TEST_A_EMAIL,
+  TEST_A_PASSWORD, TEST_B_EMAIL, TEST_B_PASSWORD and TEST_WRITE=local-only in an
+  ignored `.env.test.local`. Run `node --env-file=.env.test.local supabase/tests/api.mjs`.
+  This creates test records and checks anonymous access, cross-owner reads/writes,
+  invalid links, repeat saves and logout. It refuses hosted URLs.
+- In a development project, register via the app, open the real confirmation
+  email and verify the callback. Skip the baseline, reload, edit preferences,
+  add a session, test a failed save offline, reconnect and retry. Confirm one
+  log across Home, Calendar and Progress. Correct and move it. Verify a rest day,
+  sign out, then sign in as a second user and check for an empty account.
+
+## Publishing
+
+The [Pages workflow](../.github/workflows/pages.yml) builds `fitness-app` on pushes to
+`main`. Set Pages → Source to GitHub Actions. Use repository Actions variables
+with the same two public names as above. Only `fitness-app/dist` is deployed.
+For configuration changes rerun the workflow. See [GitHub's Pages workflow documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).

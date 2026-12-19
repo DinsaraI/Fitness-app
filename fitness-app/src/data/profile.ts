@@ -5,6 +5,9 @@ export const goals = [
 ] as const
 export const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
+export const equipmentOptions = ['Bodyweight', 'Resistance bands', 'Gym access']
+export const timeOptions = ['Flexible', 'Under 15 min', '15–30 min', '30–45 min', '45–60 min', 'Over 60 min']
+
 export type Profile = {
   name: string
   experience: string
@@ -15,6 +18,15 @@ export type Profile = {
   time: string
   activities: string
   dislikes: string
+}
+
+export function validProfile(p: Profile) {
+  const allowed = (items: string[], list: readonly string[]) =>
+    new Set(items).size === items.length && items.every(item => list.includes(item))
+  return p.name.length <= 40 && experience.some(value => value === p.experience)
+    && p.goals.length > 0 && allowed(p.goals, goals) && (!p.priority || p.goals.includes(p.priority))
+    && allowed(p.days, weekdays) && allowed(p.equipment, equipmentOptions) && timeOptions.includes(p.time)
+    && p.activities.length <= 120 && p.dislikes.length <= 120
 }
 
 export const blankProfile: Profile = {

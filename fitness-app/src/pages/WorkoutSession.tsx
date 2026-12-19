@@ -1,3 +1,5 @@
+import { ScheduleForm } from '../components/ScheduleForm'
+import { validReps } from '../data/baseline'
 import { useRef } from 'react'
 import { ActivityRow } from '../components/ActivityRow'
 import { Icon } from '../components/Icon'
@@ -12,13 +14,16 @@ import { SessionTimer } from '../components/SessionTimer'
 import '../styles/session.css'
 
 function DraftEditor({ session, draft, back }: { session: Session; draft: Draft; back: string }) {
-  const { dispatch } = useDemo()
+  const { dispatch, account } = useDemo()
   const dialog = useRef<HTMLDialogElement>(null)
   const sessionId = session.id
+  const rest = session.plan === 'rest'
+  const invalid = account && Object.values(draft.results).some(e => !validReps(e.result) || !validReps(e.seconds ?? ''))
 
   function review(partial = false) {
     dialog.current?.close()
-    dispatch({ type: 'review', sessionId, partial, now: Date.now() })
+    if (invalid) return
+    dispatch({ type: 'review', sessionId, partial: partial && !rest, now: Date.now() })
     window.scrollTo(0, 0)
   }
 
@@ -30,7 +35,7 @@ function DraftEditor({ session, draft, back }: { session: Session; draft: Draft;
         <>
           <SessionTimer draft={draft} />
           <section className="card stack">
-            <h2>Record activities</h2>
+            <h2>{rest ? 'Planned recovery' : 'Record activities'}</h2>
             <p className="hint">Log only what you already did. All fields are optional. Select a status again to undo it.</p>
             {session.activities.map(activity => (
               <ActivityRow key={activity.id} activity={activity}
@@ -41,18 +46,21 @@ function DraftEditor({ session, draft, back }: { session: Session; draft: Draft;
         </>
       )}
       <section className="card stack">
-        <h2>{draft.review ? 'Review session' : 'Session notes'}</h2>
+        <h2>{draft.review ? 'Review session' : account ? 'Unsaved draft' : 'Session notes'}</h2>
+        {account ? <p className="hint">Your draft stays in this tab until saved. Closing or refreshing loses unsaved changes.</p> :
         <label className="field">Demo notes (optional)
           <textarea value={draft.notes} maxLength={500} rows={3} placeholder="Use sample details only"
             onChange={e => dispatch({ type: 'notes', sessionId, notes: e.target.value })} />
-        </label>
+        </label>}
+        {invalid && <p className="error" role="alert">Check the highlighted entries before reviewing.</p>}
         {draft.review ? (
           <>
             <label className="field">Session outcome
               <select value={draft.outcome}
                 onChange={e => dispatch({ type: 'outcome', sessionId, outcome: e.target.value as Outcome })}>
-                <option value="completed">Completed</option>
-                <option value="partial">Partial / stopped early</option>
+                {!rest && <><option value="completed">Completed</option>
+                <option value="partial">Partial / stopped early</option></>}
+                {account && <option value="skipped">Skipped</option>}
                 <option value="recovery">Recovery</option>
               </select>
             </label>
@@ -61,10 +69,12 @@ function DraftEditor({ session, draft, back }: { session: Session; draft: Draft;
                 dispatch({ type: 'edit', sessionId })
                 window.scrollTo(0, 0)
               }}>Edit activities</button>
-              <button className="button primary" onClick={() => {
-                dispatch({ type: 'save', sessionId, now: Date.now() })
+              <button className="button primary" disabled={account?.busy} onClick={async () => {
+                if (account) {
+                  if (!await account.saveDraft(draft)) return
+                } else dispatch({ type: 'save', sessionId, now: Date.now() })
                 window.location.hash = back
-              }}>Save session</button>
+              }}>{account?.busy ? 'Saving…' : 'Save session'}</button>
             </div>
           </>
         ) : <button className="button primary" onClick={() => review()}>Finish and review</button>}
@@ -74,7 +84,7 @@ function DraftEditor({ session, draft, back }: { session: Session; draft: Draft;
         <div className="stack">
           <h2 id="end-title">End session?</h2>
           <p>Review a partial session or discard all unsaved entries and timer data for this session.</p>
-          <button className="button primary" onClick={() => review(true)}>Review partial results</button>
+          {!rest && <button className="button primary" onClick={() => review(true)}>Review partial results</button>}
           <button className="button discard" onClick={() => {
             dialog.current?.close()
             dispatch({ type: 'discard', sessionId })
@@ -88,7 +98,7 @@ function DraftEditor({ session, draft, back }: { session: Session; draft: Draft;
 }
 
 export function WorkoutSession({ id, from }: { id: string; from: Route }) {
-  const { state, dispatch } = useDemo()
+  const { state, dispatch, account } = useDemo()
   const session = state.sessions.find(item => item.id === id)
   const back = '#/' + from + (session && from !== 'progress' ? '?date=' + session.date : '')
   const backLink = <a className="text-link back-link" href={back}><Icon name="previous" size={18} />Back to {tabs[from]}</a>
@@ -97,7 +107,7 @@ export function WorkoutSession({ id, from }: { id: string; from: Route }) {
       {backLink}
       <section className="card">
         <h1>Session unavailable</h1>
-        <p className="subtitle">This ID is outside the current demo schedule.</p>
+        <p className="subtitle">This session could not be found in your schedule.</p>
         <a className="text-link" href="#/training">See training schedule</a>
       </section>
     </div>
@@ -107,7 +117,7 @@ export function WorkoutSession({ id, from }: { id: string; from: Route }) {
   const { draft } = state
   return (
     <div className="stack session-page">
-      <div className="row">{backLink}<span className="demo-label">Demo session</span></div>
+      <div className="row">{backLink}{!account && <span className="demo-label">Demo session</span>}</div>
       <div className="card stack">
         <div className="row">
           <p className="hint">{localDate(session.date).toLocaleDateString('en', { dateStyle: 'full' })}</p>
@@ -119,22 +129,28 @@ export function WorkoutSession({ id, from }: { id: string; from: Route }) {
         </div>
         {session.plan === 'rest' && <p>Planned recovery counts toward your challenge.</p>}
         {session.plan === 'rescheduled' && <p>This session has moved. Check Training for upcoming dates.</p>}
-        {!saved && !draft && session.plan === 'upcoming' && (
+        {!saved && !draft && (account || session.plan === 'upcoming') && (
           <>
             <ul className="activity-preview">
               {session.activities.map(item => <li key={item.id}>{item.name}<span>{item.variation}</span></li>)}
             </ul>
-            <p className="hint">Example activities only. Start a local draft to record any activity or recovery. Refreshing clears demo data.</p>
+            <p className="hint">{account ? 'Record your own activity or recovery. Save after reviewing.' : 'Example activities only. Start a local draft to record any activity or recovery. Refreshing clears demo data.'}</p>
             <button className="button primary" onClick={() => dispatch({ type: 'start', sessionId: id, now: Date.now() })}>
               Start session <Icon name="arrow" size={18} />
             </button>
           </>
         )}
-        {!saved && draft && draft.sessionId !== id && session.plan === 'upcoming' && (
+        {!saved && draft && draft.sessionId !== id && (account || session.plan === 'upcoming') && (
           <a className="button" href={sessionUrl(draft.sessionId, from)}>Return to your open draft</a>
         )}
       </div>
-      {saved && <><SessionSummary session={session} data={saved} /><SavedNotes data={saved} /></>}
+      {!draft && account && <ScheduleForm session={session} />}
+      {saved && draft?.sessionId !== id && <>
+        <SessionSummary session={session} data={saved} />
+        {account ? <button className="button" disabled={!!draft} onClick={() => dispatch({ type: 'correct', sessionId: id })}>
+          Correct saved session
+        </button> : <SavedNotes data={saved} />}
+      </>}
       {draft?.sessionId === id && <DraftEditor draft={draft} session={session} back={back} />}
     </div>
   )

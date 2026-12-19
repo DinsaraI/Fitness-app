@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { milestones, muscles, type MuscleId } from '../data/muscles'
+import { useDemo } from '../state/demo'
+import { groupMilestone, milestones, unrecorded, muscles, type MuscleId } from '../data/muscles'
 import { Icon } from './Icon'
 import { MuscleFigure } from './MuscleFigure'
 import '../styles/muscles.css'
@@ -7,7 +8,8 @@ import '../styles/muscles.css'
 function MuscleDetails({ id, onClose }: { id: MuscleId; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const muscle = muscles[id]
-  const milestone = milestones[muscle.milestone]
+  const { account } = useDemo()
+  const milestone = groupMilestone(id, account?.milestones)
 
   useEffect(() => {
     dialog.current?.showModal()
@@ -25,11 +27,11 @@ function MuscleDetails({ id, onClose }: { id: MuscleId; onClose: () => void }) {
         </button>
         <h2 id="muscle-title">{muscle.name}</h2>
         <p className="milestone"><span className="dot" style={{ background: milestone.color }} />{milestone.label}</p>
-        <h3>Demo training history</h3>
+        {!account && <><h3>Demo training history</h3>
         <dl>
           <div><dt>Sessions logged</dt><dd>{muscle.sessions}</dd></div>
           <div><dt>Latest session</dt><dd>{muscle.lastSession}</dd></div>
-        </dl>
+        </dl></>}
         <p className="subtitle">Milestones reflect practice. Recovery days keep your progress intact.</p>
       </div>
     </dialog>
@@ -37,11 +39,12 @@ function MuscleDetails({ id, onClose }: { id: MuscleId; onClose: () => void }) {
 }
 
 function MuscleList({ onSelect }: { onSelect: (id: MuscleId) => void }) {
+  const { account } = useDemo()
   return (
     <ul className="muscle-list" aria-label="Muscle groups and milestones">
       {(Object.keys(muscles) as MuscleId[]).map(id => {
-        const { name, milestone } = muscles[id]
-        const { color, label } = milestones[milestone]
+        const { name } = muscles[id]
+        const { color, label } = groupMilestone(id, account?.milestones)
         return (
           <li key={id}>
             <button onClick={() => onSelect(id)} aria-haspopup="dialog">
@@ -58,6 +61,7 @@ function MuscleList({ onSelect }: { onSelect: (id: MuscleId) => void }) {
 }
 
 export function MuscleMap() {
+  const { account } = useDemo()
   const [listView, setListView] = useState(false)
   const [selected, setSelected] = useState<MuscleId | null>(null)
 
@@ -78,7 +82,7 @@ export function MuscleMap() {
             <MuscleFigure view="Back" onSelect={setSelected} />
           </div>
           <ul className="milestone-key" aria-label="Milestones">
-            {Object.values(milestones).map(({ label, color }) => (
+            {(account ? [unrecorded, ...Object.values(milestones)] : Object.values(milestones)).map(({ label, color }) => (
               <li className="milestone" key={label}>
                 <span className="dot" style={{ background: color }} />{label}
               </li>

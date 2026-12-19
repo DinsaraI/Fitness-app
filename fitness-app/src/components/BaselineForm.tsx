@@ -1,13 +1,14 @@
 import { movements, validReps, hasObservation, type Baseline, type Observation } from '../data/baseline'
 
 type Props = {
+  privateMode?: boolean
   entries: Baseline
   change: (entries: Baseline) => void
   review: boolean
   edit: () => void
 }
 
-export function BaselineForm({ entries, change, review, edit }: Props) {
+export function BaselineForm({ entries, change, review, edit, privateMode }: Props) {
   return (
     <>
       <p className="hint">Only record comfortable practice you remember. No test is needed. Skip any movement or the whole step, including if you feel unwell or have pain.</p>
@@ -20,7 +21,7 @@ export function BaselineForm({ entries, change, review, edit }: Props) {
         if (review) return (
           <div className="inset" key={id}>
             <h2>{title}</h2>
-            {hasObservation(entry) ? (
+            {(privateMode ? !!entries[id] : hasObservation(entry)) ? (
               <>
                 <p className="subtitle">{entry.variation} · {entry.reps === '' ? 'Reps not recorded' : entry.reps + ' reps'}</p>
                 <p>{entry.notes}</p>
@@ -34,7 +35,11 @@ export function BaselineForm({ entries, change, review, edit }: Props) {
             <div className="row">
               <h2>{title}</h2>
               <button type="button" className="text-link" aria-label={`Skip ${title}`}
-                onClick={() => update({ reps: '', notes: '', variation: options[0] })}>Not tested / skip</button>
+                onClick={() => {
+                  const next = { ...entries }
+                  delete next[id]
+                  change(next)
+                }}>Not tested / skip</button>
             </div>
             <label className="field">Variation
               <select value={entry.variation} onChange={e => update({ variation: e.target.value })}>
@@ -47,10 +52,17 @@ export function BaselineForm({ entries, change, review, edit }: Props) {
                 onChange={e => update({ reps: e.target.value })} />
               {invalid && <span className="error" id={id + '-error'}>Use a non-negative whole number or leave blank.</span>}
             </label>
-            <label className="field">Practice notes (optional)
+            {privateMode ? <label className="field">
+              <span><input type="checkbox" checked={!!entries[id]} onChange={e => {
+                const next = { ...entries }
+                if (e.target.checked) next[id] = entry
+                else delete next[id]
+                change(next)
+              }} /> Record this variation</span>
+            </label> : <label className="field">Practice notes (optional)
               <input maxLength={200} value={entry.notes} placeholder="Example notes about comfort"
                 onChange={e => update({ notes: e.target.value })} />
-            </label>
+            </label>}
           </fieldset>
         )
       })}

@@ -15,7 +15,7 @@ const dayLabel = new Intl.DateTimeFormat('en', { dateStyle: 'full' })
 const shortLabel = new Intl.DateTimeFormat('en', { weekday: 'short', month: 'short', day: 'numeric' })
 
 function DayDetails({ date, from }: { date: Date; from: Route }) {
-  const { state } = useDemo()
+  const { state, account } = useDemo()
   const { title, status, session } = workoutOn(state, date)
   const log = state.logs.find(item => item.sessionId === session?.id)
   return (
@@ -25,9 +25,9 @@ function DayDetails({ date, from }: { date: Date; from: Route }) {
           {dateKey(date) === dateKey(state.today) && 'Today · '}{shortLabel.format(date)}
         </p>
         <h3>{title}</h3>
-        {session?.plan === 'upcoming' && <>
+        {session && (account || session.plan === 'upcoming') && <>
           <p className="hint">
-            {session.category} · {log ? 'Elapsed ' + formatDuration(log.elapsedMs) : 'Example duration ' + session.duration}
+            {session.category}{log ? ' · Elapsed ' + formatDuration(log.elapsedMs) : session.duration && ' · Example duration ' + session.duration}
           </p>
           <SessionLink session={session} from={from} />
         </>}

@@ -4,6 +4,7 @@ import { formatDuration } from '../state/sessions'
 import { useDemo } from '../state/demo'
 
 export function SessionSummary({ session, data }: { session: Session; data: RecordData }) {
+  const { account } = useDemo()
   return (
     <section className="card stack">
       <div className="row">
@@ -18,7 +19,7 @@ export function SessionSummary({ session, data }: { session: Session; data: Reco
               <h3>{activity.name}</h3>
               <span className="hint">{entry?.status === 'completed' ? 'Completed' : entry?.status === 'skipped' ? 'Skipped' : 'Not marked'}</span>
             </div>
-            <p className="subtitle">{activity.variation}{entry?.result && ' · ' + entry.result}</p>
+            <p className="subtitle">{activity.variation}{entry?.result && ' · ' + entry.result + (account ? ' reps' : '')}{entry?.seconds && ' · ' + entry.seconds + ' seconds'}</p>
             {entry?.notes && <p>{entry.notes}</p>}
           </div>
         )

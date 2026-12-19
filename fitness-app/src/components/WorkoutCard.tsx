@@ -13,11 +13,12 @@ const headings = {
   unscheduled: 'Unscheduled',
   inProgress: 'In progress',
   partial: 'Partial session logged',
+  skipped: 'Session skipped',
   recovery: 'Recovery logged',
 }
 
 export function WorkoutCard({ session }: { session: Session }) {
-  const { state } = useDemo()
+  const { state, account } = useDemo()
   const { title, focus } = session
   const saved = state.logs.find(log => log.sessionId === session.id)
   const duration = saved ? (saved.elapsedMs ? formatDuration(saved.elapsedMs) : null) : session.duration
@@ -33,7 +34,7 @@ export function WorkoutCard({ session }: { session: Session }) {
           {focus && <span><Icon name="layers" size={17} />{focus}</span>}
         </div>
       )}
-      <p className="hint example-label">{saved ? 'Saved demo session' : 'Example schedule'}</p>
+      {!account && <p className="hint example-label">{saved ? 'Saved demo session' : 'Example schedule'}</p>}
       <SessionLink session={session} from="home" primary />
     </section>
   )

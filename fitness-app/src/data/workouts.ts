@@ -3,6 +3,7 @@ import { addDays, dateKey, localDate } from './dates.ts'
 
 export const workoutStatuses = {
   completed: { label: 'Completed', color: '#22C55E' },
+  skipped: { label: 'Skipped', color: '#989EAA' },
   upcoming: { label: 'Upcoming', color: '#4C8DF6' },
   rest: { label: 'Planned rest', color: '#9575F5' },
   rescheduled: { label: 'Rescheduled', color: '#F59E0B' },
@@ -27,7 +28,8 @@ export type Schedule = {
   sessions: Session[]
   logs: Log[]
   draft: Draft | null
-  challenge: { start: string; length: number }
+  timezone?: string
+  challenge: { start: string; length: number; id?: string; status?: 'active' | 'completed' | 'archived' | 'missing' }
 }
 
 export function createSchedule(fresh: boolean, anchor: Date): Schedule {
@@ -59,9 +61,11 @@ export function createSchedule(fresh: boolean, anchor: Date): Schedule {
 }
 
 export function challengeDay({ challenge, today }: Schedule) {
+  if (challenge.status === 'missing') return 0
+  if (challenge.status === 'completed') return challenge.length
   // Compare calendar day numbers, independently of daylight-saving time.
   const days = (Date.parse(dateKey(today)) - Date.parse(challenge.start)) / 86400000
-  return Math.min(challenge.length, Math.max(1, days + 1))
+  return Math.min(challenge.length, Math.max(0, days + 1))
 }
 
 export function sessionStatus(state: Schedule, session?: Session): keyof typeof workoutStatuses {

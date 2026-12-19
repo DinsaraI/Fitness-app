@@ -20,7 +20,7 @@ export function CoachCard() {
       <span className="coach-icon"><Icon name="coach" size={28} /></span>
       <div>
         <h2>AI Coach</h2>
-        <p className="subtitle">Check in with your coach</p>
+        <p className="subtitle">Coming in a later phase</p>
       </div>
       <SoundWave />
       <Icon name="next" size={20} />

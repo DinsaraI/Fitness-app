@@ -1,3 +1,4 @@
+import { ScheduleForm } from '../components/ScheduleForm'
 import { SessionCard } from '../components/SessionCard'
 import { Icon } from '../components/Icon'
 import { WorkoutCalendar } from '../components/WorkoutCalendar'
@@ -8,7 +9,7 @@ import { sessionUrl } from '../routes'
 import '../styles/training.css'
 
 export function Training({ date }: { date: string | null }) {
-  const { state } = useDemo()
+  const { state, account } = useDemo()
   const today = dateKey(state.today)
   const upcoming = state.sessions.filter(session =>
     session.date > today && ['upcoming', 'inProgress', 'rest', 'rescheduled'].includes(sessionStatus(state, session))
@@ -19,7 +20,7 @@ export function Training({ date }: { date: string | null }) {
         <h1>Training</h1>
         <span className="eyebrow"><Icon name="flag" size={18} />Day {challengeDay(state)} of {state.challenge.length}</span>
       </div>
-      <p className="hint">Example schedule · Sessions and durations are for exploring the demo.</p>
+      {account ? <ScheduleForm /> : <p className="hint">Example schedule · Sessions and durations are for exploring the demo.</p>}
       {state.draft && <a className="button primary" href={sessionUrl(state.draft.sessionId, 'training')}>
         Return to open draft <Icon name="arrow" size={18} />
       </a>}

@@ -29,6 +29,8 @@ function isTab(value: string): value is Route {
 }
 
 export function parseRoute(hash: string): AppRoute {
+  // Supabase owns the callback fragment until Auth finishes initializing.
+  if (/^#(?:access_token|error|error_code)=/.test(hash)) hash = '#/login'
   const [path = '', query] = hash.replace(/^#\/?/, '').split('?')
   const params = new URLSearchParams(query)
   const from = params.get('from') ?? ''

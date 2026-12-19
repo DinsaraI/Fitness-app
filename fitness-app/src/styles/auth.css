@@ -46,7 +46,7 @@
   flex-wrap: wrap;
   gap: var(--space-2);
 }
-.demo-actions a { flex: 1 0 auto; }
+.demo-actions button { flex: 1 0 auto; }
 .demo-actions .primary { flex-grow: 2; }
 
 @media (min-width: 760px) {

@@ -1,8 +1,11 @@
-import { useRef } from 'react'
+import { DemoContext } from '../state/demo'
+import { signOut } from '../state/useAuth'
+import { useRef, useContext } from 'react'
 import { appName } from '../brand'
 import { Icon } from './Icon'
 
 function ProfileMenu() {
+  const account = useContext(DemoContext)?.account
   const menu = useRef<HTMLDetailsElement>(null)
 
   function close() {
@@ -20,19 +23,22 @@ function ProfileMenu() {
           event.currentTarget.querySelector('summary')?.focus()
         }
       }}>
-      <summary className="profile" aria-label="Demo profile options">
+      <summary className="profile" aria-label="Profile options">
         <Icon name="profile" size={21} />
       </summary>
-      <nav className="card profile-menu" aria-label="Demo profile" onClick={close}>
+      <nav className="card profile-menu" aria-label="Profile" onClick={close}>
         <a href="#/onboarding">Edit preferences</a>
-        <a href="#/login">Login preview</a>
-        <a href="#/onboarding?fresh">Start fresh</a>
+        {account ? <button onClick={signOut}>Sign out</button> : <>
+          <a href="#/login">Exit demo</a>
+          <a href="#/onboarding?fresh">Start fresh</a>
+        </>}
       </nav>
     </details>
   )
 }
 
 export function Header({ showProfile }: { showProfile: boolean }) {
+  const context = useContext(DemoContext)
   return (
     <header className="app-header">
       <div className="shell header-inner">
@@ -40,7 +46,8 @@ export function Header({ showProfile }: { showProfile: boolean }) {
           <img src={`${import.meta.env.BASE_URL}kinetix.svg`} alt="" width="36" height="32" />
           <span>{appName}</span>
         </a>
-        <span className="demo-label">{showProfile ? 'Demo data' : 'Demo preview'}</span>
+        {context && !context.account && <span className="demo-label">Demo data</span>}
+        {context?.account && !showProfile && <button className="text-link" onClick={signOut}>Sign out</button>}
         {showProfile && <ProfileMenu />}
       </div>
     </header>

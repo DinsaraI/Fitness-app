@@ -11,7 +11,7 @@ import { useDemo } from '../state/demo'
 import '../styles/progress.css'
 
 function BaselineSummary() {
-  const { state, dispatch } = useDemo()
+  const { state, dispatch, account } = useDemo()
   const entries = movements.flatMap(({ id, title }) => {
     const entry = state.baseline[id]
     return entry ? [{ id, title, entry }] : []
@@ -26,19 +26,22 @@ function BaselineSummary() {
           <div className="baseline-entry" key={id}>
             <strong>{title} · {entry.variation}</strong>
             <p className="hint">{entry.reps === '' ? 'Reps not recorded' : entry.reps + ' reps'}</p>
+            {entry.recordedOn && <p className="hint">Recorded {entry.recordedOn}</p>}
             <p>{entry.notes}</p>
           </div>
       ))}
       {entries.length === 0 ? <p className="subtitle">No observations recorded. This step is optional.</p> :
         <button className="button" onClick={() => {
-          if (window.confirm('Clear all baseline observations?')) dispatch({ type: 'clearBaseline' })
+          if (!window.confirm('Clear all baseline observations?')) return
+          if (account) void account.saveSetup(state.profile, {})
+          else dispatch({ type: 'clearBaseline' })
         }}>Clear baseline</button>}
     </section>
   )
 }
 
 export function Progress() {
-  const { state, dispatch } = useDemo()
+  const { state, dispatch, account } = useDemo()
   const stats = activitySummary(state)
   return (
     <div className="stack">
@@ -62,6 +65,7 @@ export function Progress() {
           <span><Status value="completed" /> {stats.completed}</span>
           <span><Status value="partial" /> {stats.partial}</span>
           <span><Status value="recovery" /> {stats.recovery}</span>
+          {account && <span><Status value="skipped" /> {stats.skipped}</span>}
           <span><Status value="rest" /> {stats.restDays}</span>
         </div>
         <p className="hint">Totals cover the challenge so far. The chart uses the day you saved each log.</p>
@@ -81,7 +85,7 @@ export function Progress() {
         })}
       </section>
       <BaselineSummary />
-      <div className="row">
+      {!account && <div className="row">
         <span className="hint">Demo changes last until you refresh.</span>
         <button className="button" onClick={() => {
           if (window.confirm('Replace all changes and any open draft with the original example data?')) {
@@ -89,7 +93,7 @@ export function Progress() {
             window.scrollTo(0, 0)
           }
         }}>Reset demo data</button>
-      </div>
+      </div>}
     </div>
   )
 }

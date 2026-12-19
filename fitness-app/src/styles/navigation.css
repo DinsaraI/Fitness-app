@@ -11,8 +11,8 @@
   min-width: 200px;
   box-shadow: 0 12px 32px #0008;
 }
-.profile-menu a { padding: var(--space-3); border-radius: 10px; font-weight: 550; }
-.profile-menu a:hover { background: var(--raised); }
+.profile-menu :is(a,button) { padding: var(--space-3); border-radius: 10px; font-weight: 550; }
+.profile-menu :is(a,button):hover { background: var(--raised); }
 
 .bottom-nav {
   position: fixed;

@@ -9,7 +9,7 @@ import '../styles/setup.css'
 const steps = ['Your profile', 'Your goals', 'Your preferences', 'Review preferences', 'Optional baseline', 'Review baseline']
 
 export function Onboarding({ fresh }: { fresh: boolean }) {
-  const { state, dispatch } = useDemo()
+  const { state, dispatch, account } = useDemo()
   const [profile, setProfile] = useState(fresh ? blankProfile : state.profile)
   const [baseline, setBaseline] = useState<Baseline>(fresh ? {} : state.baseline)
   const [step, setStep] = useState(0)
@@ -24,7 +24,11 @@ export function Onboarding({ fresh }: { fresh: boolean }) {
     document.querySelector('main')?.focus({ preventScroll: true })
   }
 
-  function finish(skip = false) {
+  async function finish(skip = false) {
+    if (account) {
+      if (await account.saveSetup(profile, skip ? null : baseline)) window.location.hash = '/home'
+      return
+    }
     if (fresh && state.draft && !window.confirm('Start fresh and discard the unsaved session and existing demo history?')) return
     const entries = Object.entries(baseline).filter(([, entry]) => hasObservation(entry))
     const unchanged = fresh ? {} : state.baseline
@@ -48,14 +52,14 @@ export function Onboarding({ fresh }: { fresh: boolean }) {
     <form className="card stack setup" onSubmit={advance} noValidate>
       <div>
         <div className="row">
-          <span className="eyebrow">Demo setup</span>
+          <span className="eyebrow">{account ? 'Account setup' : 'Demo setup'}</span>
           <span className="hint">Step {step + 1} of {steps.length}</span>
         </div>
         <div className="steps" aria-hidden="true">
           {steps.map((title, i) => <span className={i <= step ? 'filled' : ''} key={title} />)}
         </div>
         <h1 aria-live="polite">{steps[step]}</h1>
-        <p className="subtitle">Use sample details. The schedule is an example. Personalized plans come later.</p>
+        <p className="subtitle">{account ? 'Choose what fits your routine. Leave out medical information.' : 'Use sample details. The schedule is an example. Personalized plans come later.'}</p>
         {fresh && <p className="hint">Finishing starts Day 1 and replaces the current demo history.</p>}
       </div>
       {step >= 4 && <button type="button" className="button" onClick={() => finish(true)}>Skip baseline and go Home</button>}
@@ -63,17 +67,17 @@ export function Onboarding({ fresh }: { fresh: boolean }) {
         setProfile({ ...profile, ...changes })
         setError('')
       }} edit={index => go(index, true)} /> :
-        <BaselineForm entries={baseline} review={step === 5} edit={() => go(4)}
+        <BaselineForm privateMode={!!account} entries={baseline} review={step === 5} edit={() => go(4)}
           change={entries => { setBaseline(entries); setError('') }} />}
       {error && <p role="alert" className="error">{error}</p>}
       <div className="actions">
         {step === 0 && !beforeEdit
-          ? <a className="button" href={fresh ? '#/login' : '#/home'}>Back</a>
+          ? account && !account.complete ? null : <a className="button" href={fresh ? '#/login' : '#/home'}>Back</a>
           : <button type="button" className="button" onClick={() => {
               if (beforeEdit) setProfile(beforeEdit)
               go(beforeEdit ? 3 : step - 1)
             }}>{beforeEdit ? 'Cancel edit' : 'Back'}</button>}
-        <button className="button primary">{beforeEdit ? 'Update review' : step === 5 ? 'Finish setup' : step === 4 ? 'Review baseline' : 'Continue'}</button>
+        <button disabled={account?.busy} className="button primary">{account?.busy ? 'Saving…' : beforeEdit ? 'Update review' : step === 5 ? 'Finish setup' : step === 4 ? 'Review baseline' : 'Continue'}</button>
       </div>
     </form>
   )

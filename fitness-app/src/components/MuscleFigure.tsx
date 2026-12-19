@@ -1,4 +1,5 @@
-import { milestones, muscles, type MuscleId } from '../data/muscles'
+import { useDemo } from '../state/demo'
+import { groupMilestone, muscles, type MuscleId } from '../data/muscles'
 
 // Draw one side of the figure and mirror it across x = 0.
 // The unselectable joints, hands and feet make up the neutral base.
@@ -77,6 +78,7 @@ type FigureProps = {
 }
 
 export function MuscleFigure({ view, onSelect }: FigureProps) {
+  const { account } = useDemo()
   const regions = view === 'Front' ? front : back
   return (
     <figure>
@@ -90,8 +92,8 @@ export function MuscleFigure({ view, onSelect }: FigureProps) {
         </g>
         {Object.entries(regions).map(([key, paths]) => {
           const id = key as MuscleId
-          const { name, milestone } = muscles[id]
-          const { color, label } = milestones[milestone]
+          const { name } = muscles[id]
+          const { color, label } = groupMilestone(id, account?.milestones)
 
           return (
             <g key={id} id={`${view}-${id}`} className="region" fill={color}

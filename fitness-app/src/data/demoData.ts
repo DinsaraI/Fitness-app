@@ -29,8 +29,8 @@ export type Session = {
   plan: 'upcoming' | 'rest' | 'rescheduled'
 }
 
-export type Result = { result: string; notes: string; status: 'completed' | 'skipped' | 'unmarked' }
-export type Outcome = 'completed' | 'partial' | 'recovery'
+export type Result = { result: string; seconds?: string; notes: string; status: 'completed' | 'skipped' | 'unmarked' }
+export type Outcome = 'completed' | 'partial' | 'recovery' | 'skipped'
 export type RecordData = {
   sessionId: string
   notes: string

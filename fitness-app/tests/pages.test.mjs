@@ -4,18 +4,24 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createServer } from 'vite'
 import { dateKey } from '../src/data/dates.ts'
-import { sessionUrl } from '../src/routes.ts'
+import { sessionUrl, parseRoute } from '../src/routes.ts'
 
 // Render the real route tree in memory with the project's own JSX tooling.
 let server
-let App
+let App, DemoApp, AuthForm, training, DemoContext, Progress
 before(async () => {
   server = await createServer({
     configFile: false,
     server: { middlewareMode: true, hmr: false, watch: null },
     optimizeDeps: { noDiscovery: true },
   })
-  App = (await server.ssrLoadModule('/src/App.tsx')).default
+  const app = await server.ssrLoadModule('/src/App.tsx')
+  App = app.default
+  DemoApp = app.DemoApp
+  AuthForm = (await server.ssrLoadModule('/src/pages/AuthPreview.tsx')).AuthForm
+  training = await server.ssrLoadModule('/src/services/training.ts')
+  DemoContext = (await server.ssrLoadModule('/src/state/demo.ts')).DemoContext
+  Progress = (await server.ssrLoadModule('/src/pages/Progress.tsx')).Progress
 })
 after(async () => {
   await server?.close()
@@ -24,13 +30,15 @@ after(async () => {
 
 function render(hash) {
   globalThis.window = { location: { hash } }
-  return renderToStaticMarkup(createElement(App))
+  const route = parseRoute(hash)
+  return renderToStaticMarkup(['login','register'].includes(route.page)
+    ? createElement(App) : createElement(DemoApp, { route }))
 }
 
 const session = 'session-' + dateKey(new Date())
 const pages = [
   ['#/', 'Sign in', 'Welcome back'],
-  ['#/register', 'Register', 'Confirm password'],
+  ['#/register', 'Register', 'Create an account'],
   ['#/onboarding?fresh', 'Setup', 'Your profile'],
   ['#/home', 'Home', 'Muscle group milestones', 'home'],
   ['#/training', 'Training', 'Coming up', 'training'],
@@ -65,15 +73,45 @@ test('Home, Training and Calendar link to the same session and preserve the orig
   }
 })
 
-test('example fields have labels and no native form submission or named credentials', () => {
-  for (const hash of ['#/login', '#/register']) {
-    const html = render(hash)
-    assert.doesNotMatch(html, /<form\b|<input[^>]*\bname=|type="submit"/)
-    for (const field of hash === '#/login' ? ['email', 'password'] : ['display', 'email', 'password', 'confirm']) {
+test('credentials are only accepted with a configured client, and protected links do not open demo', () => {
+  assert.match(render('#/login'), /Account access is unavailable/)
+  assert.doesNotMatch(render('#/login'), /<form/)
+  globalThis.window = { location: { hash: '#/home' } }
+  assert.doesNotMatch(renderToStaticMarkup(createElement(App)), /Demo data|Good morning|Muscle group/)
+  for (const register of [true,false]) {
+    const html = renderToStaticMarkup(createElement(AuthForm,{ register }))
+    for (const field of register ? ['email','password','confirm'] : ['email','password']) {
       assert.ok(html.includes(`<label for="${field}">`))
       assert.ok(html.includes(`<input id="${field}"`))
     }
   }
+})
+
+test('private progress has no sample milestones, account history or reset control', () => {
+  const state = { today: new Date(), sessions: [], logs: [], baseline: {}, timezone: 'Asia/Colombo',
+    challenge: { start:'2026-01-01',length:100,status:'missing' }, profile: { name:'' } }
+  const value = { state, account: { milestones:{} } }
+  const html = renderToStaticMarkup(createElement(DemoContext.Provider,{value},createElement(Progress)))
+  assert.match(html,/No milestone recorded/)
+  assert.match(html,/No active challenge/)
+  assert.doesNotMatch(html,/Reset demo|Alex|Demo training history/)
+})
+
+test('saved records map to a full retryable payload without free-text notes', () => {
+  const row = { id:'session',scheduled_date:'2026-01-01',title:'Activity',category:'Activity',plan:'rescheduled',
+    session_activities:[{id:'a',label:'Walking',variation:'Indoors',sort_order:0}],
+    session_logs: [{saved_at:'2026-01-01T23:30:00Z',elapsed_seconds:7,outcome:'partial',
+      activity_logs:[{session_activity_id:'a',repetitions:0,elapsed_seconds:null,status:'skipped'}]}] }
+  const { sessions, logs } = training.mapSchedule([row])
+  const draft = { ...logs[0], review:true, notes:'private' }
+  assert.equal(logs[0].elapsedMs,7000)
+  assert.equal(logs[0].results.a.result,'0')
+  const payload = training.sessionPayload('owner',sessions[0],draft)
+  assert.deepEqual(payload.p_results,[{id:'a',status:'skipped',repetitions:0,seconds:null}])
+  assert.doesNotMatch(JSON.stringify(payload),/private/)
+  assert.throws(()=>training.sessionPayload('owner',sessions[0],{...draft,review:false}))
+  draft.results.a.result='3.5'
+  assert.throws(()=>training.sessionPayload('owner',sessions[0],draft))
 })
 
 test('both muscle maps expose twelve unique groups with nonempty SVG labels', () => {

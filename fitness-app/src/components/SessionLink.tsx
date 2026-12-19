@@ -9,10 +9,10 @@ export function SessionLink({ session, from, primary = false }: {
   from: Route
   primary?: boolean
 }) {
-  const { state } = useDemo()
-  if (session.plan !== 'upcoming') return null
+  const { state, account } = useDemo()
+  if (!account && session.plan !== 'upcoming') return null
   const status = sessionStatus(state, session)
-  const label = status === 'upcoming' ? 'View session'
+  const label = ['upcoming','rest','rescheduled'].includes(status) ? 'View session'
     : status === 'inProgress' ? 'Return to session' : 'View summary'
 
   return (

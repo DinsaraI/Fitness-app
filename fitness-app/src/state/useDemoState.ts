@@ -23,7 +23,11 @@ export function useDemoState() {
     }
   }, [])
 
-  const hasDraft = !!state.draft
+  useDraftWarning(!!state.draft)
+  return { state, dispatch }
+}
+
+export function useDraftWarning(hasDraft: boolean) {
   useEffect(() => {
     if (!hasDraft) return
     function warn(event: BeforeUnloadEvent) {
@@ -33,6 +37,4 @@ export function useDemoState() {
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
   }, [hasDraft])
-
-  return { state, dispatch }
 }

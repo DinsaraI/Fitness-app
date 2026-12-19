@@ -3,6 +3,15 @@ export function localDate(key: string) {
   return new Date(key + 'T12:00:00')
 }
 
+export function zonedDate(instant: Date, timezone?: string) {
+  if (!timezone) return addDays(instant, 0)
+  const parts = new Intl.DateTimeFormat('en', {
+    timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(instant)
+  const get = (key: string) => parts.find(p => p.type === key)?.value
+  return localDate([get('year'), get('month'), get('day')].join('-'))
+}
+
 export function addDays(date: Date, offset: number) {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset, 12)
 }

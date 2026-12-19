@@ -1,4 +1,6 @@
 import { createContext, useContext } from 'react'
+import type { MuscleId, milestones } from '../data/muscles.ts'
+import type { Draft } from '../data/demoData.ts'
 import { sampleProfile, type Profile } from '../data/profile.ts'
 import type { Baseline } from '../data/baseline.ts'
 import { createSchedule, type Schedule } from '../data/workouts.ts'
@@ -6,6 +8,21 @@ import { addDays, dateKey } from '../data/dates.ts'
 import { sessionReducer, type SessionAction } from './sessions.ts'
 
 export type Demo = Schedule & { profile: Profile; baseline: Baseline }
+export type AccountData = Demo & {
+  complete: boolean
+  timezone: string
+  milestones: Partial<Record<MuscleId, keyof typeof milestones>>
+}
+export type Account = {
+  userId: string
+  complete: boolean
+  milestones: AccountData['milestones']
+  busy: boolean
+  saveSetup: (profile: Profile, baseline: Baseline | null) => Promise<boolean>
+  saveDraft: (draft: Draft) => Promise<boolean>
+  schedule: (date: string, choices: string[]) => Promise<boolean>
+  move: (id: string, date: string) => Promise<boolean>
+}
 export type Action = SessionAction
   | { type: 'setup'; profile: Profile; fresh: boolean; baseline: Baseline }
   | { type: 'clearBaseline' }
@@ -32,7 +49,7 @@ export function reducer(state: Demo, action: Action): Demo {
   }
 }
 
-export const DemoContext = createContext<{ state: Demo; dispatch: (action: Action) => void } | null>(null)
+export const DemoContext = createContext<{ state: Demo; account?: Account; dispatch: (action: Action) => void } | null>(null)
 
 export function useDemo() {
   const context = useContext(DemoContext)

@@ -117,3 +117,15 @@ main.shell {
   .stack { gap: 20px; }
   main.shell { padding-top: 28px; }
 }
+
+.schedule-form summary { cursor: pointer; font-weight: 650; color: var(--accent); }
+.schedule-form form { margin-top: var(--space-4); }
+.save-message {
+  position: fixed;
+  inset: auto 0 calc(var(--nav-height) + 12px + env(safe-area-inset-bottom));
+  margin: auto;
+  z-index: 6;
+  width: min(92%, 480px);
+  box-shadow: 0 6px 28px #0008;
+}
+button:disabled { cursor: default; opacity: .65; }

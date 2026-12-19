@@ -1,4 +1,4 @@
-import { experience, goals, weekdays, type Profile } from '../data/profile'
+import { experience, goals, weekdays, equipmentOptions, timeOptions, type Profile } from '../data/profile'
 
 type Options = {
   label: string
@@ -63,13 +63,13 @@ export function Preferences({ step, profile: p, patch, edit }: Props) {
   )
   if (step === 2) return (
     <>
-      <Choices label="Equipment available" options={['Bodyweight', 'Resistance bands', 'Gym access']}
+      <Choices label="Equipment available" options={equipmentOptions}
         selected={p.equipment} onChange={equipment => patch({ equipment })} />
       <Choices label="Preferred days" options={weekdays} selected={p.days} onChange={days => patch({ days })} />
       <p className="hint">Leave days blank for a flexible schedule. Rest days count too.</p>
       <label className="field">Time available per session
         <select value={p.time} onChange={e => patch({ time: e.target.value })}>
-          {['Flexible', 'Under 15 min', '15–30 min', '30–45 min', '45–60 min', 'Over 60 min'].map(time =>
+          {timeOptions.map(time =>
             <option key={time}>{time}</option>)}
         </select>
       </label>

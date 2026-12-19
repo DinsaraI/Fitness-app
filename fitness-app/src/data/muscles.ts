@@ -30,3 +30,10 @@ export const muscles = {
 } satisfies Record<string, RecordDetails>
 
 export type MuscleId = keyof typeof muscles
+
+export const unrecorded = { label: 'No milestone recorded', color: '#444A54' }
+
+export function groupMilestone(id: MuscleId, records?: Partial<Record<MuscleId, keyof typeof milestones>>) {
+  const value = records ? records[id] : muscles[id].milestone
+  return value ? milestones[value] : unrecorded
+}

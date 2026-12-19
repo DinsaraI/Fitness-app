@@ -7,7 +7,7 @@ export type SessionAction = { sessionId: string } & (
   | { type: 'activity'; activityId: string; value: Result }
   | { type: 'notes' | 'editNotes'; notes: string }
   | { type: 'outcome'; outcome: Outcome }
-  | { type: 'edit' | 'discard' }
+  | { type: 'edit' | 'discard' | 'correct' }
 )
 
 export function elapsed(draft: Draft, now: number) {
@@ -28,12 +28,15 @@ export function sessionReducer<T extends Schedule>(state: T, action: SessionActi
   if (action.type === 'editNotes') {
     return saved ? { ...state, logs: logs.map(log => log === saved ? { ...log, notes: action.notes } : log) } : state
   }
-  if (saved) return state
+  if (action.type === 'correct' && saved && !draft && state.timezone) {
+    return { ...state, draft: { ...saved, runningSince: null, review: false } }
+  }
+  if (saved && draft?.sessionId !== sessionId) return state
   if (action.type === 'start') {
     const session = state.sessions.find(item => item.id === sessionId)
-    if (draft || session?.plan !== 'upcoming') return state
+    if (draft || !session || (!state.timezone && session.plan !== 'upcoming')) return state
     return { ...state, draft: {
-      sessionId, results: {}, notes: '', outcome: 'completed', review: false,
+      sessionId, results: {}, notes: '', outcome: session.plan === 'rest' ? 'recovery' : 'completed', review: false,
       elapsedMs: 0, runningSince: action.now,
     } }
   }
@@ -53,7 +56,7 @@ export function sessionReducer<T extends Schedule>(state: T, action: SessionActi
     case 'edit': return update({ review: false })
     case 'discard': return { ...state, draft: null }
     case 'save': {
-      if (!draft.review) return state
+      if (!draft.review || state.timezone) return state
       const { results, notes, outcome, elapsedMs } = draft
       const log: Log = { sessionId, results, notes, outcome, elapsedMs, savedAt: action.now }
       return { ...state, draft: null, logs: [log, ...logs] }

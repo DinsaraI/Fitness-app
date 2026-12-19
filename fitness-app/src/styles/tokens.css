@@ -1,0 +1,23 @@
+:root {
+  color-scheme: dark;
+  --page: #101114;
+  --card: #1c1e23;
+  --raised: #272a30;
+  --accent: #c4f82a;
+  --text: #f5f6f8;
+  --secondary: #a7abb4;
+  --border: #343741;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius: 18px;
+  --gutter: clamp(16px, 4.8vw, 32px);
+  --card-padding: clamp(16px, 4.8vw, 28px);
+  --shell-width: 960px;
+  --nav-height: 76px;
+  --nav-space: calc(var(--nav-height) + env(safe-area-inset-bottom));
+}

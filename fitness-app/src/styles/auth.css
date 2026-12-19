@@ -1,0 +1,72 @@
+.card.auth-panel {
+  padding: 0;
+  overflow: hidden;
+  margin: 0 auto;
+  max-width: 480px;
+}
+
+.auth-visual {
+  background: linear-gradient(90deg, #101114e6, transparent 85%),
+    url('../assets/workout.jpg') 65% 12% / cover;
+  min-height: 104px;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  padding: var(--card-padding);
+  gap: var(--space-4);
+}
+
+.auth-visual span {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  font-weight: 700;
+  font-size: 0.875rem;
+  color: var(--accent);
+}
+
+.auth-visual strong { display: none; }
+.auth-content { padding: var(--card-padding); }
+.preview-input { position: relative; }
+.preview-input input:has(+ button) { padding-right: 70px; }
+.preview-input button {
+  position: absolute;
+  inset: 0 0 0 auto;
+  padding-inline: var(--space-4);
+  font-size: 0.875rem;
+  color: var(--secondary);
+}
+
+.auth-link { text-align: center; color: var(--secondary); font-size: 0.9375rem; }
+.auth-link a { padding-block: var(--space-3); color: var(--accent); font-weight: 650; }
+.demo-actions {
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.demo-actions a { flex: 1 0 auto; }
+.demo-actions .primary { flex-grow: 2; }
+
+@media (min-width: 760px) {
+  .card.auth-panel {
+    display: grid;
+    grid-template-columns: 44% 56%;
+    max-width: none;
+    margin-top: clamp(0px, calc(12vh - 90px), 72px);
+  }
+  .auth-visual {
+    padding: var(--space-8);
+    background: linear-gradient(0deg, var(--page) 22%, transparent 75%),
+      url('../assets/workout.jpg') 76% top / auto 78% no-repeat, var(--page);
+  }
+  .auth-visual strong {
+    display: block;
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.04;
+    letter-spacing: -0.04em;
+  }
+  .auth-visual em { color: var(--accent); font-style: normal; }
+  .auth-content { padding: var(--space-8); }
+}

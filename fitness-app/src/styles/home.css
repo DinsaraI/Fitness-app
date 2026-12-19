@@ -1,0 +1,153 @@
+.challenge {
+  margin-bottom: var(--space-1);
+}
+
+.challenge-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.challenge-heading p {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--secondary);
+  font-size: 0.875rem;
+  font-weight: 550;
+}
+
+.challenge-heading svg {
+  margin-right: var(--space-1);
+  align-self: center;
+}
+
+.challenge-heading :is(span, strong, svg) { color: var(--accent); }
+
+.challenge progress {
+  appearance: none;
+  display: block;
+  border: none;
+  width: 100%;
+  height: 7px;
+  background: var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.challenge progress::-webkit-progress-bar { background: var(--border); }
+.challenge progress::-webkit-progress-value { background: var(--accent); border-radius: 8px; }
+.challenge progress::-moz-progress-bar { background: var(--accent); border-radius: 8px; }
+
+.card.workout {
+  padding-block: var(--space-6);
+  background:
+    linear-gradient(90deg, #1c1e22 0%, #191a1ef5 22%, #141519bb 47%, #10111400 81%),
+    url('../assets/workout.jpg') 52% center / cover;
+}
+
+.workout h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--accent);
+  font-weight: 750;
+}
+
+.session-title {
+  margin: 14px 0 var(--space-3);
+  max-width: 63%;
+  font-size: clamp(1.5rem, 6.7vw, 2.25rem);
+  letter-spacing: -0.022em;
+  line-height: 1.1;
+  font-weight: 750;
+  text-wrap: balance;
+}
+
+.session-stats, .session-stats span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.session-stats {
+  gap: var(--space-3);
+  font-size: 0.875rem;
+  color: #dedfe3;
+  font-weight: 500;
+}
+
+.session-stats span + span::before {
+  content: '';
+  width: 1px;
+  height: 14px;
+  margin-right: var(--space-1);
+  background: #696b72;
+}
+
+.example-label { margin-top: var(--space-1); }
+.workout .button { margin-top: var(--space-4); }
+.workout .button svg { stroke-width: 2.2; }
+
+.card.coach-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-4);
+  overflow: hidden;
+  position: relative;
+  transition: border-color 150ms ease;
+}
+
+.coach-card:hover { border-color: var(--secondary); }
+
+.coach-icon {
+  background: #303923;
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  width: 46px;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  flex: none;
+}
+
+.coach-card h2 { font-size: 1.125rem; }
+.coach-card .subtitle { font-size: 0.875rem; }
+.coach-card > svg:last-child { color: var(--secondary); margin-left: auto; }
+
+.wave {
+  display: none;
+  position: absolute;
+  right: 8%;
+  width: 37%;
+  color: var(--accent);
+  mask-image: linear-gradient(90deg, transparent, black 45%, black 65%, transparent);
+}
+
+@media (min-width: 680px) {
+  .challenge-heading { margin-bottom: var(--space-4); }
+  .challenge-heading p { font-size: 1rem; }
+  .card.workout {
+    background:
+      linear-gradient(90deg, #1c1e23 0%, #191a1ef0 24%, #141519bb 43%, transparent 68%),
+      url('../assets/workout.jpg') right 10% / max(85%, 640px) auto no-repeat, var(--card);
+    padding: var(--space-8);
+  }
+  .workout h2 { font-size: 0.875rem; }
+  .session-title { font-size: clamp(1.75rem, 3.9vw, 2.25rem); max-width: 64%; }
+  .session-stats { font-size: 0.9375rem; gap: var(--space-4); }
+  .session-stats span + span::before { margin-right: var(--space-2); }
+  .workout .button { min-width: 172px; }
+  .card.coach-card { gap: var(--space-4); padding-block: 20px; }
+  .coach-icon { width: 52px; border-radius: 16px; }
+  .coach-card h2 { font-size: 1.25rem; }
+  .coach-card .subtitle { font-size: 0.9375rem; }
+  .wave { display: block; }
+}

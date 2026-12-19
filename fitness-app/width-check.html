@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8" />
+<title>Kinetix width check</title>
+<style>
+  body {margin:0;display:flex;gap:8px;background:#444;color:white;font:14px system-ui}
+  iframe {display:block;border:0;height:calc(100vh - 22px)}
+</style>
+<body>
+<script type="module">
+  // Local visual test fixture. Pass a route in the hash to compare the same page.
+  for (const width of [320, 360, 430]) {
+    const column = document.createElement('div')
+    const title = document.createElement('span')
+    const frame = document.createElement('iframe')
+    frame.width = width
+    frame.src = '/' + location.hash
+    column.append(title, frame)
+    document.body.append(column)
+    frame.addEventListener('load', () => {
+      const root = frame.contentDocument.documentElement
+      const measure = () => {
+        const overflow = root.scrollWidth - root.clientWidth
+        title.textContent = width + 'px · ' + (overflow ? overflow + 'px overflow' : 'fits')
+      }
+      new ResizeObserver(measure).observe(root)
+      new MutationObserver(measure).observe(root, { childList: true, subtree: true })
+    })
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+.setup { max-width: 640px; margin-inline: auto; }
+.steps {
+  display: flex;
+  gap: var(--space-1);
+  margin: var(--space-3) 0 var(--space-6);
+}
+.steps span { flex: 1; height: 5px; border-radius: 6px; background: var(--border); }
+.steps .filled { background: var(--accent); }
+.choices { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.choices label {
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--raised);
+  padding: var(--space-3);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.choices input { margin: 0; flex: none; width: 17px; height: 17px; }
+.choices label:has(:checked) { border-color: var(--accent); background: #29301d; }
+.inset { background: var(--raised); border-radius: 14px; padding: var(--space-4); }
+.inset h2 { font-size: 1.125rem; }
+.setup select { text-overflow: ellipsis; }
+.setup .actions { border-top: 1px solid var(--border); padding-top: var(--space-4); }

@@ -1,0 +1,152 @@
+.training-progress {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-6) var(--space-2);
+}
+
+.button.switch-view {
+  font-size: 0.875rem;
+  gap: var(--space-2);
+  padding-inline: var(--space-3);
+  justify-self: start;
+}
+
+.figures {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 6%;
+  justify-content: center;
+  background: radial-gradient(circle, #343740 0.7px, transparent 1px) center / 16px 16px;
+}
+
+.figures figure {
+  width: 47%;
+  max-width: 168px;
+}
+
+.figures svg { width: 100%; }
+.figures figcaption {
+  color: var(--secondary);
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 550;
+  padding-top: var(--space-2);
+}
+
+.figure-base { fill: #555a65; }
+.figure-seam { stroke: var(--card); stroke-width: 1.8; fill: none; }
+.region {
+  cursor: pointer;
+  stroke: var(--card);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  transition: filter 140ms ease;
+}
+
+.region:hover, .region:focus-visible {
+  outline: none;
+  stroke: white;
+  filter: brightness(1.12);
+}
+
+.milestone-key {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2) var(--space-4);
+  font-size: 0.8125rem;
+  color: #d2d4dc;
+}
+
+.milestone {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.muscle-list {
+  grid-column: 1 / -1;
+  display: grid;
+  column-gap: var(--space-8);
+}
+
+.muscle-list button {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  text-align: left;
+  border-top: 1px solid var(--border);
+  font-weight: 550;
+}
+
+.muscle-list button:hover, .close-details:hover { color: var(--accent); }
+.muscle-list .level {
+  margin-left: auto;
+  color: var(--secondary);
+  text-align: right;
+  font-size: 0.875rem;
+  font-weight: 450;
+}
+
+.card.muscle-details {
+  padding: 0;
+  color: var(--text);
+  width: min(400px, 92vw);
+  max-height: 90dvh;
+}
+
+.muscle-details::backdrop { background: rgb(0 0 0 / 70%); }
+.muscle-details > div { padding: var(--space-6); }
+.close-details {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.muscle-details .milestone { margin: var(--space-2) 0 var(--space-6); }
+.muscle-details h3 { font-size: 1rem; letter-spacing: 0; }
+.muscle-details dl { margin: var(--space-3) 0 var(--space-4); }
+.muscle-details dl > div {
+  display: flex;
+  justify-content: space-between;
+  padding-block: var(--space-2);
+  gap: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+.muscle-details dt { color: var(--secondary); }
+.muscle-details dd { text-align: right; font-weight: 600; }
+
+@media (max-width: 380px) {
+  .training-progress .subtitle { font-size: 0.8125rem; }
+  .button.switch-view { padding-inline: var(--space-2); }
+  .button.switch-view svg { display: none; }
+}
+
+@media (min-width: 680px) {
+  .training-progress:not(.show-list) {
+    grid-template-columns: 35% 1fr;
+    grid-template-rows: auto 1fr auto;
+    column-gap: var(--space-6);
+  }
+
+  .training-progress:not(.show-list) .switch-view { grid-row: 3; }
+  .figures { grid-area: 1 / 2 / 4 / 3; gap: 12%; }
+  .figures figure { width: 42%; }
+  .milestone-key {
+    grid-area: 2 / 1;
+    flex-direction: column;
+    font-size: 0.9375rem;
+    gap: 14px;
+  }
+  .milestone { gap: var(--space-3); }
+  .muscle-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

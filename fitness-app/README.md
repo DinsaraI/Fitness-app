@@ -2,6 +2,20 @@
 
 [Open Kinetix](https://dinsarai.github.io/Fitness-app/) · React, Vite, TypeScript and Supabase
 
+## Install on iPhone
+
+1. Open [Kinetix](https://dinsarai.github.io/Fitness-app/) in Safari on your iPhone.
+2. Tap Share, then **Add to Home Screen**. If it is missing, use **Edit Actions** in the Share menu.
+3. Enable **Open as Web App** if shown, then tap **Add**.
+4. Launch **Kinetix** from its lime K icon. Sign in inside the app if prompted, even if you already signed in through Safari.
+
+Kinetix needs an internet connection for accounts and saving. It has no offline queue or service worker.
+Save a workout before closing the app. See [Apple's installation guide](https://support.apple.com/guide/iphone/iphea86e5236/ios).
+
+After deployment, check on a physical iPhone that the icon looks sharp and the app opens without Safari's address bar.
+Check that the keyboard leaves the form usable, the tabs clear the Home indicator and dialogs scroll in landscape.
+Sign in, navigate between tabs, save a session and reopen Kinetix to confirm the session and history are restored.
+
 ## Setup
 
 From the repository root, use Node 24 and run `cd fitness-app`, `npm ci` and `npm run dev`.
@@ -83,3 +97,7 @@ The [Pages workflow](../.github/workflows/pages.yml) builds `fitness-app` on pus
 `main`. Set Pages → Source to GitHub Actions. Use repository Actions variables
 with the same two public names as above. Only `fitness-app/dist` is deployed.
 For configuration changes rerun the workflow. See [GitHub's Pages workflow documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
+
+The built HTML uses Vite's `/Fitness-app/` base. The [manifest](https://dinsarai.github.io/Fitness-app/manifest.json)
+resolves its start URL, scope and icon paths relative to that directory. Its [app ID](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest/Reference/id)
+is origin-relative, so keep it stable. Run `npm run build` and `npm run preview` to check the production path locally.

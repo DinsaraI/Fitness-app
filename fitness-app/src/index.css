@@ -12,7 +12,12 @@ html {
   font: 100%/1.5 Inter, 'Inter Tight', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
-  scroll-padding-block: var(--space-4) calc(var(--nav-space) + var(--space-4));
+  scroll-padding-block: calc(var(--space-4) + env(safe-area-inset-top, 0px)) calc(var(--nav-space) + var(--space-4));
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 body, h1, h2, h3, p, figure, ul, dl, dd {
@@ -21,6 +26,15 @@ body, h1, h2, h3, p, figure, ul, dl, dd {
 
 main { overflow-wrap: anywhere; }
 body:has(dialog[open]) { overflow: hidden; }
+
+/* Keep both modal types scrollable in short and landscape viewports. */
+dialog.card {
+  max-width: calc(100vw - 2 * max(16px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)));
+  max-height: 90vh;
+  max-height: calc(100dvh - 2 * max(16px, env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 
 h1, h2, h3 {
   line-height: 1.15;

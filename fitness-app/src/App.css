@@ -17,6 +17,11 @@ main.shell {
   border-bottom: 1px solid #26282e;
 }
 
+/* Loading, sign-out and redirect screens render without an app header. */
+#root > main.shell:first-child {
+  padding-top: calc(var(--space-6) + env(safe-area-inset-top, 0px));
+}
+
 .header-inner, .brand {
   display: flex;
   align-items: center;
@@ -118,11 +123,11 @@ main.shell {
   main.shell { padding-top: 28px; }
 }
 
-.schedule-form summary { cursor: pointer; font-weight: 650; color: var(--accent); }
+.schedule-form summary { cursor: pointer; font-weight: 650; color: var(--accent); min-height: 44px; padding-block: 10px; }
 .schedule-form form { margin-top: var(--space-4); }
 .save-message {
   position: fixed;
-  inset: auto 0 calc(var(--nav-height) + 12px + env(safe-area-inset-bottom));
+  inset: auto 0 calc(var(--nav-space) + 12px);
   margin: auto;
   z-index: 6;
   width: min(92%, 480px);

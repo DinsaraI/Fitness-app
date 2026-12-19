@@ -96,7 +96,6 @@
   padding: 0;
   color: var(--text);
   width: min(400px, 92vw);
-  max-height: 90dvh;
 }
 
 .muscle-details::backdrop { background: rgb(0 0 0 / 70%); }

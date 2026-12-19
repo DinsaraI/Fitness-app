@@ -21,7 +21,6 @@
 .note-text { white-space: pre-wrap; }
 .end-session {
   width: min(420px, 92vw);
-  max-height: 90dvh;
   color: var(--text);
 }
 .end-session::backdrop { background: #000b; }

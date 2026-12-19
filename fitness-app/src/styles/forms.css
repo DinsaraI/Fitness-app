@@ -19,7 +19,7 @@ legend { padding: 0; margin-bottom: var(--space-2); }
 .field, legend { font-size: 0.9375rem; font-weight: 600; }
 input, textarea, select {
   font: inherit;
-  font-size: 1rem;
+  font-size: max(1rem, 16px);
   font-weight: 450;
   color: var(--text);
   accent-color: var(--accent);
@@ -34,6 +34,7 @@ input:not([type=checkbox], [type=radio]), select, textarea {
   min-height: 48px;
 }
 textarea { resize: vertical; }
+input, textarea, select { scroll-margin-block: var(--space-3); }
 input::placeholder, textarea::placeholder { color: var(--secondary); }
 .error { color: #ffa99c; font-size: 0.875rem; }
 .field [aria-invalid=true] { border-color: #ffa99c; }

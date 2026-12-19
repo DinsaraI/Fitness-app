@@ -27,7 +27,7 @@ function Page({ route }: { route: AppRoute }) {
     case 'training': return <Training date={route.date} />
     case 'progress': return <Progress />
     case 'calendar': return <Calendar date={route.date} />
-    case 'onboarding': return <Onboarding key={String(route.fresh)} fresh={route.fresh} />
+    case 'onboarding': return <Onboarding key={String(route.fresh) + String(route.baseline)} fresh={route.fresh} baselineOnly={route.baseline} />
     case 'session': return <WorkoutSession key={route.id} id={route.id} from={route.from} />
     case 'coach': return <ComingSoon />
     case 'missing': return (

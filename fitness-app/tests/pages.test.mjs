@@ -39,8 +39,9 @@ const session = 'session-' + dateKey(new Date())
 const pages = [
   ['#/', 'Sign in', 'Welcome back'],
   ['#/register', 'Register', 'Create an account'],
+  ['#/onboarding?baseline', 'Setup', 'Optional baseline'],
   ['#/onboarding?fresh', 'Setup', 'Your profile'],
-  ['#/home', 'Home', 'Muscle group milestones', 'home'],
+  ['#/home', 'Home', 'Muscle group levels', 'home'],
   ['#/training', 'Training', 'Coming up', 'training'],
   ['#/coach', 'Coach', 'Coming in a later phase', 'coach'],
   ['#/calendar', 'Calendar', 'Previous month', 'calendar'],
@@ -92,7 +93,7 @@ test('private progress has no sample milestones, account history or reset contro
     challenge: { start:'2026-01-01',length:100,status:'missing' }, profile: { name:'' } }
   const value = { state, account: { milestones:{} } }
   const html = renderToStaticMarkup(createElement(DemoContext.Provider,{value},createElement(Progress)))
-  assert.match(html,/No milestone recorded/)
+  assert.match(html,/Not assessed/)
   assert.match(html,/No active challenge/)
   assert.doesNotMatch(html,/Reset demo|Alex|Demo training history/)
 })
@@ -121,4 +122,37 @@ test('both muscle maps expose twelve unique groups with nonempty SVG labels', ()
     assert.equal(new Set(ids).size, 12)
     assert.equal(html.match(/<title>[^<]+ · [^<]+<\/title>/g).length, ids.length + 1)
   }
+})
+
+test('baseline reminder waits for setup, respects device dismissal and accepts a partial record', async () => {
+  const { Home } = await server.ssrLoadModule('/src/pages/Home.tsx')
+  const { blankProfile } = await server.ssrLoadModule('/src/data/profile.ts')
+  const state = { today: new Date(), sessions: [], logs: [], baseline: {}, profile: blankProfile,
+    challenge: { start:'2026-01-01', length:100, status:'active' } }
+  const account = { complete: false, userId:'one', milestones:{} }
+  const home = () => renderToStaticMarkup(createElement(DemoContext.Provider,
+    {value:{state,account}}, createElement(Home,{date:null})))
+  globalThis.window = { localStorage: { getItem: key => key.endsWith(':two') ? 'dismissed' : null } }
+  assert.doesNotMatch(home(), /Add your baseline/)
+  account.complete = true
+  assert.match(home(), /Add your baseline/)
+  assert.match(home(), /href="#\/onboarding\?baseline"/)
+  account.userId = 'two'
+  assert.doesNotMatch(home(), /Add your baseline/)
+  account.userId = 'one'
+  for (const reps of ['', '0', '3']) {
+    state.baseline = { push: { variation:'Wall', reps, notes:'' } }
+    assert.doesNotMatch(home(), /Add your baseline/)
+    assert.match(home(), /Chest · Not assessed/)
+  }
+})
+
+test('equipment groups use accessible labels and reload previous selections', async () => {
+  const { Preferences } = await server.ssrLoadModule('/src/components/Preferences.tsx')
+  const profile = { equipment:['bodyweight','dumbbells','other'], otherEquipment:'Roller', days:[], time:'Flexible' }
+  const html = renderToStaticMarkup(createElement(Preferences,{step:2,profile}))
+  assert.match(html,/Free weights/)
+  assert.match(html,/No additional equipment/)
+  assert.match(html,/value="Roller"/)
+  assert.equal(html.match(/checked=""/g).length,3)
 })

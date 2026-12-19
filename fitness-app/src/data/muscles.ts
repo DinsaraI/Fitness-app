@@ -1,9 +1,9 @@
 export const milestones = {
-  foundation: { label: 'Foundation', color: '#777D87' },
-  developing: { label: 'Developing', color: '#4C8DF6' },
-  consistent: { label: 'Consistent', color: '#32C5B5' },
-  advanced: { label: 'Advanced', color: '#9575F5' },
-  achieved: { label: 'Milestone achieved', color: '#C4F82A' },
+  foundation: { label: 'Level 1 — Foundation', color: '#777D87' },
+  developing: { label: 'Level 2 — Developing', color: '#4C8DF6' },
+  consistent: { label: 'Level 3 — Consistent', color: '#32C5B5' },
+  advanced: { label: 'Level 4 — Advanced', color: '#9575F5' },
+  achieved: { label: 'Level 5 — Achieved', color: '#C4F82A' },
 }
 
 type RecordDetails = {
@@ -31,9 +31,9 @@ export const muscles = {
 
 export type MuscleId = keyof typeof muscles
 
-export const unrecorded = { label: 'No milestone recorded', color: '#444A54' }
+export const unrecorded = { label: 'Not assessed', color: '#777D87' }
 
 export function groupMilestone(id: MuscleId, records?: Partial<Record<MuscleId, keyof typeof milestones>>) {
   const value = records ? records[id] : muscles[id].milestone
-  return value ? milestones[value] : unrecorded
+  return value && Object.hasOwn(milestones, value) ? milestones[value] : unrecorded
 }

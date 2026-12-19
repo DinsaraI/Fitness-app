@@ -1,4 +1,5 @@
-import { experience, goals, weekdays, equipmentOptions, timeOptions, type Profile } from '../data/profile'
+import { equipmentGroups, equipmentLabels } from '../data/equipment'
+import { experience, goals, weekdays, timeOptions, type Profile } from '../data/profile'
 
 type Options = {
   label: string
@@ -6,9 +7,10 @@ type Options = {
   selected: string[]
   onChange: (values: string[]) => void
   single?: boolean
+  labels?: Record<string, string>
 }
 
-function Choices({ label, options, selected, onChange, single }: Options) {
+function Choices({ label, options, selected, onChange, single, labels }: Options) {
   return (
     <fieldset>
       <legend>{label}</legend>
@@ -20,7 +22,7 @@ function Choices({ label, options, selected, onChange, single }: Options) {
               <input type={single ? 'radio' : 'checkbox'} name={single ? 'experience' : undefined}
                 checked={active} onChange={() => onChange(single ? [value] : active
                   ? selected.filter(item => item !== value) : [...selected, value])} />
-              {value}
+              {labels?.[value] ?? value}
             </label>
           )
         })}
@@ -63,8 +65,19 @@ export function Preferences({ step, profile: p, patch, edit }: Props) {
   )
   if (step === 2) return (
     <>
-      <Choices label="Equipment available" options={equipmentOptions}
-        selected={p.equipment} onChange={equipment => patch({ equipment })} />
+      <section className="stack inset" aria-label="Equipment available">
+        <h2>Equipment available</h2>
+        {Object.entries(equipmentGroups).map(([group, items]) => (
+          <Choices key={group} label={group} options={Object.keys(items)} labels={equipmentLabels}
+            selected={p.equipment} onChange={equipment => patch({ equipment,
+              otherEquipment: equipment.includes('other') ? p.otherEquipment : '',
+            })} />
+        ))}
+        {p.equipment.includes('other') && <label className="field">Other equipment (optional)
+          <input maxLength={80} value={p.otherEquipment ?? ''}
+            onChange={e => patch({ otherEquipment: e.target.value })} />
+        </label>}
+      </section>
       <Choices label="Preferred days" options={weekdays} selected={p.days} onChange={days => patch({ days })} />
       <p className="hint">Leave days blank for a flexible schedule. Rest days count too.</p>
       <label className="field">Time available per session
@@ -85,7 +98,7 @@ export function Preferences({ step, profile: p, patch, edit }: Props) {
     { title: 'Profile', values: [p.name.trim(), p.experience] },
     { title: 'Goals', values: [...p.goals, p.priority && 'Priority — ' + p.priority] },
     { title: 'Preferences', values: [
-      p.equipment.join(', '), p.days.join(', ') || 'Flexible days', p.time === 'Flexible' ? 'Flexible timing' : p.time,
+      p.equipment.map(id => id === 'other' && p.otherEquipment?.trim() ? p.otherEquipment.trim() : equipmentLabels[id]).join(', '), p.days.join(', ') || 'Flexible days', p.time === 'Flexible' ? 'Flexible timing' : p.time,
       p.activities && 'Preferred — ' + p.activities, p.dislikes && 'Avoid — ' + p.dislikes,
     ] },
   ]

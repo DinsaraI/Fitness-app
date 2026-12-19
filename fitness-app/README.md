@@ -39,6 +39,7 @@ Stop on any error and review the conflict. These scripts never reset the databas
 1. `20261219000100_phase3_schema.sql` creates nine private tables, checks, indexes, timestamp triggers and immediate access restrictions.
 2. `20261219000200_phase3_policies.sql` grants owner-scoped operations, validates dates and timezones, and only permits deletion of baseline entries.
 3. `20261219000300_phase3_session_logging.sql` defines the invoker functions for setup, manual scheduling and atomic log corrections.
+4. `20261219000400_expand_equipment.sql` expands the existing equipment check. On an existing Phase 3 project review and run **only this new file** before releasing the updated selector. It accepts older labels and stable IDs. The optional Other description uses a single `other:description` entry (80 characters maximum).
 
 In Authentication → URL Configuration set Site URL to
 `https://dinsarai.github.io/Fitness-app/`. Add this exact URL and
@@ -65,11 +66,24 @@ Use the default confirmation link template that honors the redirect URL.
   the results in one transaction and retain the first save timestamp.
   Activity logs must reference the same owner and session on both sides.
   Charts use first-save dates in the profile timezone. Calendar dates use the schedule.
-- Muscle milestones are optional and read-only in this phase. No automatic scoring,
+- Muscle group levels are optional and read-only in this phase. No automatic scoring,
   generated workouts, coach requests or free-text health notes are saved.
 - [Row level security](https://supabase.com/docs/guides/database/postgres/row-level-security)
   and grants limit access, including through the Data API. Account deletion cascades
   down the ownership tree. Only Auth persists a session in the browser.
+
+## Muscle group levels and optional observations
+
+The five historical values in `muscle_milestones` retain their original colors.
+Foundation is level 1 (gray), Developing is level 2 (blue), Consistent is level 3 (teal),
+Advanced is level 4 (purple) and Achieved is level 5 (lime). Missing or unsupported values
+show “Not assessed” in neutral gray. Use the text labels to distinguish them from Foundation.
+Baseline observations never assign a level. The Home reminder remembers dismissal on this
+device per account. It stores only a dismissal flag. Preferences always offers baseline editing.
+
+**Phase 4 TODO** Review optional training level suggestions based on observations and training history.
+Explain the limited evidence and let users decline. Never infer anatomical strength or assign
+a level from repetitions alone.
 
 ## Verification
 

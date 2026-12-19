@@ -22,6 +22,7 @@ export type AppRoute = {
   from: Route
   date: string | null
   fresh: boolean
+  baseline: boolean
 }
 
 function isTab(value: string): value is Route {
@@ -48,6 +49,7 @@ export function parseRoute(hash: string): AppRoute {
     from: isTab(from) ? from : 'training',
     date: params.get('date'),
     fresh: params.has('fresh'),
+    baseline: page === 'onboarding' && params.has('baseline') && !params.has('fresh'),
   }
 }
 

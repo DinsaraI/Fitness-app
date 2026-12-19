@@ -1,3 +1,4 @@
+import { readEquipment, writeEquipment } from '../data/equipment'
 import { client } from '../lib/supabase'
 import { blankProfile, validProfile, type Profile } from '../data/profile'
 import { movements, validReps, type Baseline } from '../data/baseline'
@@ -25,7 +26,7 @@ export async function loadAccount(userId: string): Promise<AccountData> {
   if (complete && !p) throw new Error('Missing preferences')
   const profile = p ? {
     name: row.display_name, experience: row.experience, goals: p.goals, priority: p.priority,
-    equipment: p.equipment, days: p.preferred_days, time: p.time_slot, activities: p.activities, dislikes: p.dislikes,
+    ...readEquipment(p.equipment), days: p.preferred_days, time: p.time_slot, activities: p.activities, dislikes: p.dislikes,
   } : blankProfile
   const baseline = Object.fromEntries(observations.data.map(item => [item.movement_id, {
     variation: item.variation, reps: item.repetitions?.toString() ?? '', notes: '', recordedOn: item.recorded_on,
@@ -50,5 +51,10 @@ export async function saveSetup(userId: string, profile: Profile, baseline: Base
     }
     return { movement, variation: entry.variation, repetitions: entry.reps === '' ? null : Number(entry.reps) }
   })
-  await client().rpc('save_setup', { p_user: userId, p_profile: profile, p_baseline: observations }).throwOnError()
+  const { equipment, otherEquipment, ...fields } = profile
+  await client().rpc('save_setup', {
+    p_user: userId,
+    p_profile: { ...fields, equipment: writeEquipment(equipment, otherEquipment) },
+    p_baseline: observations,
+  }).throwOnError()
 }

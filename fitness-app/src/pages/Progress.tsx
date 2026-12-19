@@ -20,7 +20,7 @@ function BaselineSummary() {
     <section className="card">
       <div className="row">
         <h2>Baseline observations</h2>
-        <a className="text-link" href="#/onboarding">Edit setup</a>
+        <a className="text-link" href="#/onboarding?baseline">Edit baseline</a>
       </div>
       {entries.map(({ id, title, entry }) => (
           <div className="baseline-entry" key={id}>

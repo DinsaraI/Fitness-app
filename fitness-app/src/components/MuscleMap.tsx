@@ -32,7 +32,7 @@ function MuscleDetails({ id, onClose }: { id: MuscleId; onClose: () => void }) {
           <div><dt>Sessions logged</dt><dd>{muscle.sessions}</dd></div>
           <div><dt>Latest session</dt><dd>{muscle.lastSession}</dd></div>
         </dl></>}
-        <p className="subtitle">Milestones reflect practice. Recovery days keep your progress intact.</p>
+        <p className="subtitle">Levels describe recorded training experience. They don’t measure muscle strength or compare you with others.</p>
       </div>
     </dialog>
   )
@@ -41,7 +41,7 @@ function MuscleDetails({ id, onClose }: { id: MuscleId; onClose: () => void }) {
 function MuscleList({ onSelect }: { onSelect: (id: MuscleId) => void }) {
   const { account } = useDemo()
   return (
-    <ul className="muscle-list" aria-label="Muscle groups and milestones">
+    <ul className="muscle-list" aria-label="Muscle group levels">
       {(Object.keys(muscles) as MuscleId[]).map(id => {
         const { name } = muscles[id]
         const { color, label } = groupMilestone(id, account?.milestones)
@@ -69,7 +69,7 @@ export function MuscleMap() {
     <section className={`card training-progress ${listView ? 'show-list' : ''}`} aria-labelledby="progress-title">
       <div className="map-intro">
         <h2 id="progress-title">Training progress</h2>
-        <p className="subtitle">Muscle group milestones</p>
+        <p className="subtitle">Muscle group levels</p>
       </div>
       <button className="button switch-view" onClick={() => setListView(!listView)}>
         <Icon name={listView ? 'profile' : 'list'} size={18} />
@@ -81,7 +81,7 @@ export function MuscleMap() {
             <MuscleFigure view="Front" onSelect={setSelected} />
             <MuscleFigure view="Back" onSelect={setSelected} />
           </div>
-          <ul className="milestone-key" aria-label="Milestones">
+          <ul className="milestone-key" aria-label="Muscle group levels">
             {(account ? [unrecorded, ...Object.values(milestones)] : Object.values(milestones)).map(({ label, color }) => (
               <li className="milestone" key={label}>
                 <span className="dot" style={{ background: color }} />{label}

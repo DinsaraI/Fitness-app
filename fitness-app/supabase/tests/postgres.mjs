@@ -33,7 +33,12 @@ try {
   await login(a)
   for(let i=0;i<2;i++) await sql("insert into profiles (id,timezone) values ($1,'Asia/Colombo') on conflict(id) do nothing",[a])
   await deny(setup,[a,json({...profile,goals:['invalid']}),null],'23514')
-  await sql(setup,[a,json(profile),null])
+  await sql(setup,[a,json({...profile,equipment:['Bodyweight','Resistance bands','Gym access']}),null])
+  const expanded=['exercise_mat','dumbbells','resistance_bands','rowing_machine','other:Foam roller']
+  await sql(setup,[a,json({...profile,equipment:expanded}),null])
+  assert.deepEqual(await scalar('select equipment from fitness_preferences'),expanded)
+  await deny(setup,[a,json({...profile,equipment:['unknown']}),null],'23514')
+  await deny(setup,[a,json({...profile,equipment:['other:'+'a'.repeat(81)]}),null],'23514')
   await sql(setup,[a,json(profile),json(obs)])
   await sql(setup,[a,json(profile),null])
   assert.equal(await scalar('select count(*)::int from challenges'),1)

@@ -1,6 +1,6 @@
 import { DemoContext } from '../state/demo'
 import { signOut } from '../state/useAuth'
-import { useRef, useContext } from 'react'
+import { useContext, useEffect, useRef } from 'react'
 import { appName } from '../brand'
 import { Icon } from './Icon'
 
@@ -12,11 +12,23 @@ function ProfileMenu() {
     if (menu.current) menu.current.open = false
   }
 
+  useEffect(() => {
+    // A touch can blur the summary before the tapped action receives its click.
+    function closeOutside(event: Event) {
+      const panel = menu.current
+      if (panel?.open && !event.composedPath().includes(panel)) panel.open = false
+    }
+
+    document.addEventListener('pointerdown', closeOutside, true)
+    document.addEventListener('focusin', closeOutside, true)
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside, true)
+      document.removeEventListener('focusin', closeOutside, true)
+    }
+  }, [])
+
   return (
     <details ref={menu} className="profile-options"
-      onBlur={event => {
-        if (!event.currentTarget.contains(event.relatedTarget)) close()
-      }}
       onKeyDown={event => {
         if (event.key === 'Escape') {
           close()

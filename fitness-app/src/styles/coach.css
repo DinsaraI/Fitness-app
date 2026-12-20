@@ -1,0 +1,19 @@
+.coach { max-width: 680px; margin: auto; }
+.coach .actions { gap: 8px; }
+.coach .button { font-size: .875rem; }
+.coach .bubble { max-width: 94%; white-space: pre-wrap; overflow-wrap: anywhere; }
+.coach .mine { justify-self: end; background: var(--raised); }
+.coach .reply { justify-self: start; border-left: 3px solid var(--accent); }
+.coach .bubble strong { display: block; color: var(--accent); margin-bottom: 6px; }
+.coach textarea { max-height: 10rem; resize: none; overflow-y: auto; scroll-margin-bottom: var(--nav-space); }
+.coach form { padding-bottom: var(--space-3); }
+.coach summary, .check-in summary { color: var(--accent); cursor: pointer; padding-block: 10px; min-height: 44px; font-weight: 650; }
+.check-in .stack, .coach details .stack { margin-top: 12px; }
+.coach .permission { display: flex; gap: 10px; align-items: center; min-height: 44px; }
+.coach .permission input { flex: none; width: 20px; height: 20px; }
+.coach .thread { text-align: left; overflow-wrap: anywhere; }
+.coach .thread[aria-pressed=true] { border: 1px solid var(--accent); }
+.coach .review { white-space: pre-line; }
+@media (max-width: 430px) {
+  .coach .actions > .button { white-space: normal; }
+}

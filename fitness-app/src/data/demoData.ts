@@ -21,6 +21,7 @@ export const templates = {
 export type Session = {
   id: string
   date: string
+  version?: string
   title: string
   category: string
   duration?: string

@@ -43,7 +43,7 @@ const pages = [
   ['#/onboarding?fresh', 'Setup', 'Your profile'],
   ['#/home', 'Home', 'Muscle group levels', 'home'],
   ['#/training', 'Training', 'Coming up', 'training'],
-  ['#/coach', 'Coach', 'Coming in a later phase', 'coach'],
+  ['#/coach', 'Coach', 'Synthetic replies', 'coach'],
   ['#/calendar', 'Calendar', 'Previous month', 'calendar'],
   ['#/progress', 'Progress', 'Session history', 'progress'],
   [sessionUrl(session, 'home'), 'Session', 'Start session', 'training'],

@@ -1,3 +1,4 @@
+import { CheckIn } from '../components/CheckIn'
 import { useState } from 'react'
 import { ChallengeProgress } from '../components/ChallengeProgress'
 import { CoachCard } from '../components/CoachCard'
@@ -49,6 +50,7 @@ export function Home({ date }: { date: string | null }) {
       {account?.complete && Object.keys(state.baseline).length === 0 &&
         <BaselineReminder key={account.userId} userId={account.userId} />}
       <CoachCard />
+      <CheckIn />
       <MuscleMap />
       <WorkoutCalendar key={date} mode="week" initialDate={date} />
     </div>

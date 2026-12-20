@@ -14,7 +14,7 @@ type Saved = {
   activity_logs: { session_activity_id: string; repetitions: number | null; elapsed_seconds: number | null; status: Result['status'] }[]
 }
 type Row = {
-  id: string; scheduled_date: string; title: string; category: string; plan: Session['plan']
+  id: string; scheduled_date: string; updated_at: string; title: string; category: string; plan: Session['plan']
   session_activities: { id: string; label: string; variation: string; sort_order: number }[]
   session_logs: Saved[] | Saved | null
 }
@@ -31,7 +31,7 @@ export function mapSchedule(rows: Row[]) {
       }])),
     })
     return {
-      id: row.id, date: row.scheduled_date, title: row.title, category: row.category, plan: row.plan,
+      id: row.id, date: row.scheduled_date, version: row.updated_at, title: row.title, category: row.category, plan: row.plan,
       activities: [...row.session_activities].sort((a,b) => a.sort_order - b.sort_order)
         .map(a => ({ id: a.id, name: a.label, variation: a.variation })),
     }
@@ -49,7 +49,7 @@ export async function loadSchedule(userId: string, challenge: Schedule['challeng
   }
   // One bounded range (at most 100 cards) also supplies history and adjacent months.
   const query = client().from('training_sessions').select(`
-    id,scheduled_date,title,category,plan,
+    id,scheduled_date,updated_at,title,category,plan,
     session_activities(id,label,variation,sort_order),
     session_logs(saved_at,elapsed_seconds,outcome,activity_logs(session_activity_id,repetitions,elapsed_seconds,status))
   `).eq('user_id', userId).eq('challenge_id', challenge.id)

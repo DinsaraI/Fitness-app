@@ -1,3 +1,5 @@
+import { client } from '../lib/supabase'
+import { localBackend } from '../services/coach'
 import { useEffect, useRef, useState } from 'react'
 import { loadAccount, saveSetup } from '../services/profile'
 import { loadSchedule, move, saveDraft, schedule } from '../services/training'
@@ -86,6 +88,14 @@ export function useAccount(userId: string, detail?: string) {
 
   const account: Account | undefined = state && {
     userId, complete: state.complete, busy, milestones: state.milestones,
+    confirmCoach: change => save(async () => {
+      if (!localBackend) throw Error('Disabled')
+      await client().rpc('coach_confirm', {
+        p_challenge: state.challenge.id, p_kind: change.kind, p_session: change.id,
+        p_from: change.from, p_version: change.version, p_to: change.to,
+        p_created: new Date(change.created).toISOString(),
+      }).throwOnError()
+    }, 'Schedule updated.'),
     saveSetup: (profile, entries) => save(() => saveSetup(userId, profile, entries), 'Preferences saved.'),
     saveDraft: draft => save(() => saveDraft(userId, state.sessions.find(s => s.id === draft.sessionId)!, draft), 'Session saved.', true),
     schedule: (date, keys) => save(() => schedule(userId, state.challenge.id!, date, keys), 'Added to your calendar.'),

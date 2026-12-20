@@ -8,7 +8,8 @@ import { WorkoutSession } from './pages/WorkoutSession'
 import { AppShell } from './components/AppShell'
 import { Home } from './pages/Home'
 import { Calendar } from './pages/Calendar'
-import { ComingSoon } from './pages/ComingSoon'
+import { Coach } from './pages/Coach'
+import { CoachMemory, useCoachMemory } from './state/coach'
 import { signOut, useAuth } from './state/useAuth'
 import { useAccount } from './state/useAccount'
 import { AuthScreen } from './pages/AuthPreview'
@@ -29,7 +30,7 @@ function Page({ route }: { route: AppRoute }) {
     case 'calendar': return <Calendar date={route.date} />
     case 'onboarding': return <Onboarding key={String(route.fresh) + String(route.baseline)} fresh={route.fresh} baselineOnly={route.baseline} />
     case 'session': return <WorkoutSession key={route.id} id={route.id} from={route.from} />
-    case 'coach': return <ComingSoon />
+    case 'coach': return <Coach />
     case 'missing': return (
       <section className="card stack">
         <h1>Page unavailable</h1>
@@ -51,7 +52,8 @@ function Screen({ route }: { route: AppRoute }) {
 
 export function DemoApp({ route }: { route: AppRoute }) {
   const demo = useDemoState()
-  return <DemoContext value={demo}><Screen route={route} /></DemoContext>
+  const memory = useCoachMemory()
+  return <DemoContext value={demo}><CoachMemory value={memory}><Screen route={route} /></CoachMemory></DemoContext>
 }
 
 function Redirect({ to }: { to: string }) {
@@ -60,6 +62,7 @@ function Redirect({ to }: { to: string }) {
 }
 
 function PrivateApp({ userId, route }: { userId: string; route: AppRoute }) {
+  const memory = useCoachMemory()
   const data = useAccount(userId, route.page === 'session' ? route.id : undefined)
   const { account, state, dispatch, error, notice } = data
   if (!account || !state || data.checking) return (
@@ -80,7 +83,7 @@ function PrivateApp({ userId, route }: { userId: string; route: AppRoute }) {
         {account.busy ? 'Saving…' : error || notice}
         {!account.busy && <button className="text-link" onClick={data.dismiss}>Dismiss</button>}
       </div>}
-      <div inert={account.busy}><Screen route={route} /></div>
+      <CoachMemory value={memory}><div inert={account.busy}><Screen route={route} /></div></CoachMemory>
     </DemoContext>
   )
 }

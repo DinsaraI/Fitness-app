@@ -1,0 +1,24 @@
+KINETIX PHASE 4 — LOCAL MOCK ONLY
+
+Completed locally
+- Baseline lint, 49 tests, build and isolated Phase 3 database checks passed. Existing tracked HEAD e76d8db is the reference point. No commit, push or snapshot of unrelated files.
+- Added synthetic Coach, optional tab-only check-in, per-request context consent, preview and confirmation, manual scheduling, opt-in local Supabase conversation snapshots and owner deletion. Fixed both TS7030 paths.
+- npm run check covers lint, 56 automated tests and the production build.
+- Separate local-only QA used existing external tools. The jsdom demo probe passed independently after fixing a duplicate-label selector. It covers consent, review, cancellation, confirmation, navigation, deletion and retry. The PGlite harness passed with synthetic roles, migrations, isolation, bounded prompt/reply storage, forged-write rejection, retention, usage and calendar checks. Neither tool is installed as a project dependency. See PHASE4.md.
+- No hosted changes, live AI, provider enrollment, new dependencies or real private test data.
+
+Pending owner and integration work
+1. Review the SQL and PHASE4.md. Approve any missing tooling separately. Supabase CLI, Docker, Deno and native psql were unavailable. No full Auth, Deno gateway, concurrent database or persistent restart test was run. No hosted migration or function deployment is authorized.
+2. In an isolated local stack follow PHASE4.md. Use only synthetic accounts A and B. Verify invalid tokens and origins fail, weekly counts require consent, responses are labelled synthetic and logs contain no prompts. Check duplicate requests, rate limits and interrupted connections.
+3. As A save a synthetic conversation explicitly, reload, use Load saved history and open it. Verify both sides match. Unsaved messages should vanish. B must be unable to list, read or delete A's messages. Delete as A, reload and verify cascade. Test expiration and approve scheduled cleanup and backup limits. Until configured, ordinary builds and demo lose chats on reload. Saved copies are read-only, capped at 10 with 20 pairs each and 500 characters per message.
+4. Verify simultaneous calendar confirmations, stale versions, occupied days and saved sessions with two tabs. The mock supports limited single changes. Ordinary signed-in builds are preview-only. No unrestricted planning or live coaching. Check-ins are optional, session-only and excluded as fields from archives. Avoid sensitive text in chats.
+5. On physical phones test installed PWA and browser, keyboard, scrolling, small displays, offline/reconnect, reload, sign-out, account switching, profile preferences and manual tracking.
+6. Keep Gemini disabled for the intended under-18 audience. No alternative provider selected. Before any future live work require documented eligibility for the exact audience, owner authorization, consent and guardian/privacy review where applicable, safety and cost review and server-side credential handling. Never send credentials in chat. Review and authorize Git writes and deployment separately.
+
+Review gates still open
+- Physical iPhone Safari and Home Screen PWA are unverified. Test both with synthetic data, including switching accounts and reopening after force-close. Verify no previous user's draft, check-in or saved messages appear. Signed-in end-to-end results remain pending.
+- Local SQL review and synthetic checks do not authorize release. Review RLS and function grants, signed-in failure paths, retention cleanup, backup and rollback before separately approving any migration or function deployment. Keep production disconnected.
+- Owner research only. OpenAI has not been selected or connected. The following owner-provided links do not establish eligibility.
+https://openai.com/policies/services-agreement/
+https://developers.openai.com/api/docs/guides/safety-checks/under-18-api-guidance
+- Have the responsible adult or organization verify contractual capacity, intended age group and jurisdiction, required permissions, age-appropriate safeguards, data retention and withdrawal of consent. Record a decision before considering live use. Review pricing, spending limits and billing responsibility separately. No key, payment, subscription or live provider is authorized. If unresolved, remain synthetic-only.
